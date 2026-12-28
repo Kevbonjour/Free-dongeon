@@ -25,7 +25,12 @@ h1{font-size:min(5rem,13vw,10vh)}
 .cercle button{font-size:min(2rem,8vw,6vh);padding:.3em .5em;white-space:nowrap}
 #jeu{position:fixed;inset:0;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
 #jeu canvas{display:block}
-#retour{position:absolute;top:calc(env(safe-area-inset-top,0px) + .75rem);left:.75rem;font-size:1.1rem;padding:.3rem .8rem}
+#retour{position:absolute;top:calc(env(safe-area-inset-top,0px) + .75rem);left:.75rem;font-size:1.1rem;padding:.3rem .8rem;z-index:25}
+#personnage{position:absolute;top:calc(env(safe-area-inset-top,0px) + .75rem);right:.75rem;font-size:1.1rem;padding:.3rem .8rem;z-index:25}
+#tube-options{position:absolute;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 1.25rem);transform:translateX(-50%);width:min(92vw,24rem);padding:14px;border:1px solid var(--rune);border-radius:12px;background:#141826f5;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 24px #000b}
+#tube-options[hidden]{display:none!important}
+#tube-options p{margin:auto}
+#tube-options button{font:1.1rem Alegreya,Georgia,serif;padding:.45rem .7rem}
 #info{position:absolute;left:0;right:0;top:22%;margin:auto;text-align:center;pointer-events:none;text-shadow:0 0 8px #000}
 #stick{position:absolute;left:1.5rem;bottom:calc(env(safe-area-inset-bottom,0px) + 1.5rem);width:120px;height:120px;border-radius:50%;border:2px solid var(--rune);background:#6fd6c822;touch-action:none}
 #boule{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:var(--rune);pointer-events:none}
@@ -62,8 +67,12 @@ h1{font-size:min(5rem,13vw,10vh)}
 #createur button.choix-btn[aria-pressed=true]{border-color:var(--rune);background:#31504f;box-shadow:0 0 0 1px var(--rune)}
 #createur .pastille{width:38px;height:38px;min-width:38px;padding:0;border-radius:50%;border:2px solid #ffffff88;background:var(--swatch);font-size:0}
 #createur .pastille[aria-pressed=true]{outline:3px solid var(--rune);outline-offset:2px}
-#createur .actions{display:flex;justify-content:center;gap:10px;margin-top:14px}
-#createur .actions button{font-size:1.25rem}
+#createur .actions{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+#createur .actions button{font:1.05rem Alegreya,Georgia,serif;padding:.5rem .75rem}
+#createur button:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed}
+#createur .reglage{display:flex;justify-content:space-between;gap:12px;margin:9px 0 2px;font-size:.98rem}
+#createur .reglage output{color:var(--rune);font-variant-numeric:tabular-nums;font-weight:bold}
+#createur .curseur-visage{display:block;width:100%;height:28px;accent-color:var(--rune);touch-action:pan-y}
 @media(max-height:620px){#createur{align-items:flex-start}#createur .panneau{max-height:calc(100dvh - 12px);padding:10px}#createur .groupe{margin:7px 0;padding:7px}}
 #identite input,#identite select{width:100%;min-width:0}
 [hidden]{display:none!important}
@@ -111,10 +120,13 @@ h1{font-size:min(5rem,13vw,10vh)}
     <section class="groupe">
       <h3>Couleur de peau</h3>
       <div class="choix" id="choix-peau">
+        <button type="button" class="pastille" style="--swatch:#f7dfc8" data-value="#f7dfc8" aria-label="Peau porcelaine" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#f4d0ad" data-value="#f4d0ad" aria-label="Peau très claire" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#e7b98f" data-value="#e7b98f" aria-label="Peau claire" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#c98d67" data-value="#c98d67" aria-label="Peau mate" aria-pressed="false">.</button>
+        <button type="button" class="pastille" style="--swatch:#ad7656" data-value="#ad7656" aria-label="Peau hâlée" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#986044" data-value="#986044" aria-label="Peau brune" aria-pressed="false">.</button>
+        <button type="button" class="pastille" style="--swatch:#754b3b" data-value="#754b3b" aria-label="Peau brune foncée" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#593b30" data-value="#593b30" aria-label="Peau foncée" aria-pressed="false">.</button>
       </div>
     </section>
@@ -122,11 +134,37 @@ h1{font-size:min(5rem,13vw,10vh)}
       <h3>Couleur des yeux</h3>
       <div class="choix" id="choix-yeux">
         <button type="button" class="pastille" style="--swatch:#4b83a6" data-value="#4b83a6" aria-label="Yeux bleus" aria-pressed="false">.</button>
+        <button type="button" class="pastille" style="--swatch:#6ca7c8" data-value="#6ca7c8" aria-label="Yeux bleu clair" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#568b55" data-value="#568b55" aria-label="Yeux verts" aria-pressed="false">.</button>
+        <button type="button" class="pastille" style="--swatch:#9b9b48" data-value="#9b9b48" aria-label="Yeux noisette" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#76502f" data-value="#76502f" aria-label="Yeux marron" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#777b83" data-value="#777b83" aria-label="Yeux gris" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#17191e" data-value="#17191e" aria-label="Yeux noirs" aria-pressed="false">.</button>
       </div>
+    </section>
+    <section class="groupe" id="groupe-visage">
+      <h3>Forme du visage</h3>
+      <p class="intro">Ajuste doucement les proportions du visage. Les changements sont visibles immédiatement.</p>
+      <label class="reglage" for="visage-largeur">Largeur du visage <output id="val-visage-largeur">100%</output></label>
+      <input class="curseur-visage" id="visage-largeur" type="range" min="90" max="110" step="1" value="100">
+      <label class="reglage" for="visage-hauteur">Hauteur du visage <output id="val-visage-hauteur">100%</output></label>
+      <input class="curseur-visage" id="visage-hauteur" type="range" min="90" max="110" step="1" value="100">
+    </section>
+    <section class="groupe" id="groupe-details-visage">
+      <h3>Yeux et sourcils</h3>
+      <label class="reglage" for="visage-yeux-taille">Taille des yeux <output id="val-visage-yeux-taille">100%</output></label>
+      <input class="curseur-visage" id="visage-yeux-taille" type="range" min="90" max="110" step="1" value="100">
+      <label class="reglage" for="visage-yeux-ecart">Écartement des yeux <output id="val-visage-yeux-ecart">100%</output></label>
+      <input class="curseur-visage" id="visage-yeux-ecart" type="range" min="90" max="110" step="1" value="100">
+      <label class="reglage" for="visage-sourcils">Épaisseur des sourcils <output id="val-visage-sourcils">100%</output></label>
+      <input class="curseur-visage" id="visage-sourcils" type="range" min="90" max="110" step="1" value="100">
+    </section>
+    <section class="groupe" id="groupe-nez-bouche">
+      <h3>Nez et bouche</h3>
+      <label class="reglage" for="visage-nez">Taille du nez <output id="val-visage-nez">100%</output></label>
+      <input class="curseur-visage" id="visage-nez" type="range" min="90" max="110" step="1" value="100">
+      <label class="reglage" for="visage-bouche">Largeur de la bouche <output id="val-visage-bouche">100%</output></label>
+      <input class="curseur-visage" id="visage-bouche" type="range" min="90" max="110" step="1" value="100">
     </section>
     <section class="groupe">
       <h3>Cheveux</h3>
@@ -136,15 +174,26 @@ h1{font-size:min(5rem,13vw,10vh)}
         <button type="button" class="choix-btn" data-value="long" aria-pressed="false">Longs</button>
       </div>
       <div class="choix" id="choix-cheveux" style="margin-top:9px">
+        <button type="button" class="pastille" style="--swatch:#17120f" data-value="#17120f" aria-label="Cheveux noir ébène" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#241912" data-value="#241912" aria-label="Cheveux noirs" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#4a2b1c" data-value="#4a2b1c" aria-label="Cheveux bruns" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#8a542b" data-value="#8a542b" aria-label="Cheveux châtains" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#d3ad63" data-value="#d3ad63" aria-label="Cheveux blonds" aria-pressed="false">.</button>
+        <button type="button" class="pastille" style="--swatch:#ead6a1" data-value="#ead6a1" aria-label="Cheveux blond clair" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#a9a9a9" data-value="#a9a9a9" aria-label="Cheveux gris" aria-pressed="false">.</button>
         <button type="button" class="pastille" style="--swatch:#9b493c" data-value="#9b493c" aria-label="Cheveux roux" aria-pressed="false">.</button>
       </div>
     </section>
-    <div class="actions"><button type="button" id="creer-valider">Valider mon apparence</button></div>
+    <section class="groupe" id="groupe-barbe">
+      <h3>Pilosité du visage</h3>
+      <div class="choix" id="choix-barbe">
+        <button type="button" class="choix-btn" data-value="aucune" aria-pressed="false">Rasé</button>
+        <button type="button" class="choix-btn" data-value="moustache" aria-pressed="false">Moustache</button>
+        <button type="button" class="choix-btn" data-value="courte" aria-pressed="false">Barbe courte</button>
+        <button type="button" class="choix-btn" data-value="complete" aria-pressed="false">Barbe complète</button>
+      </div>
+    </section>
+    <div class="actions"><button type="button" id="creer-annuler">Retour sans modifier</button><button type="button" id="creer-valider">Valider mon apparence</button></div>
     <p class="intro" id="createur-message" aria-live="polite">Tes choix seront sauvegardés sur cet appareil.</p>
   </div>
 </div>
@@ -153,6 +202,8 @@ h1{font-size:min(5rem,13vw,10vh)}
   <div id="fondu-yeux" aria-hidden="true"></div>
   <p id="info"></p>
   <button id="retour">Retour</button>
+  <button id="personnage" type="button">Personnage</button>
+  <div id="tube-options" hidden><p>Ton personnage est prêt.</p><button id="tube-modifier" type="button">Modifier mon personnage</button><button id="tube-sortir" type="button">Sortir du tube</button></div>
   <div id="stick"><div id="boule"></div></div>
   <button id="agir" hidden>Interagir</button>
   <button id="essai">Perso : homme</button>
@@ -232,6 +283,7 @@ h1{font-size:min(5rem,13vw,10vh)}
       const legs=g.userData.jambes||[],arms=g.userData.bras||[];
       legs.forEach((part,i)=>{part.rotation.x=(state.legs&&state.legs[i])||0;});
       arms.forEach((part,i)=>{part.rotation.x=(state.arms&&state.arms[i])||0;});
+      if(window.FDPerso?.plier)FDPerso.plier(g);
       if(g.userData.paupieres)g.userData.paupieres.forEach(p=>p.scale.y=Math.max(.001,Math.min(1,state.eyes||0))); 
     });
     socket.on('player:joined',({id})=>avatar(id));
@@ -333,49 +385,102 @@ function afficherBadgeProfil(){
 }
 afficherBadgeProfil();
 const createur=document.getElementById('createur');
-const apparenceDefaut={peau:'#f0c29a',yeux:{couleur:'#4b83a6'},cheveux:{style:'court',couleur:'#4a2b1c'}};
-let apparence={...apparenceDefaut};
+const tubeOptions=document.getElementById('tube-options');
+const personnageBtn=document.getElementById('personnage');
+const visageDefaut={largeur:100,hauteur:100,yeuxTaille:100,yeuxEcart:100,sourcils:100,nez:100,bouche:100};
+const apparenceDefaut={peau:'#f0c29a',yeux:{couleur:'#4b83a6'},cheveux:{style:'court',couleur:'#4a2b1c'},barbe:'aucune',visage:{...visageDefaut}};
+let apparence={...apparenceDefaut},createurMode='edition';
+function styleAutorise(style,genre){return genre==='femme'?style!=='court':style!=='long'}
+function styleParDefaut(genre){return genre==='femme'?'long':'court'}
+function normaliserStyle(style,genre){return ['court','mi-long','long'].includes(style)&&styleAutorise(style,genre)?style:styleParDefaut(genre)}
 function chargerApparence(){
   const sauvegardee=profile?.apparence||{};
-  apparence={peau:sauvegardee.peau||apparenceDefaut.peau,yeux:{couleur:sauvegardee.yeux?.couleur||apparenceDefaut.yeux.couleur},cheveux:{style:sauvegardee.cheveux?.style||((profile?.genre==='femme')?'long':'court'),couleur:sauvegardee.cheveux?.couleur||apparenceDefaut.cheveux.couleur}};
+  apparence={
+    peau:sauvegardee.peau||apparenceDefaut.peau,
+    yeux:{couleur:sauvegardee.yeux?.couleur||apparenceDefaut.yeux.couleur},
+    cheveux:{style:normaliserStyle(sauvegardee.cheveux?.style||styleParDefaut(profile?.genre),profile?.genre),couleur:sauvegardee.cheveux?.couleur||apparenceDefaut.cheveux.couleur},
+    barbe:profile?.genre==='homme'&&['aucune','moustache','courte','complete'].includes(sauvegardee.barbe)?sauvegardee.barbe:'aucune',
+    visage:{...visageDefaut,...(sauvegardee.visage||{})}
+  };
   window.__fdAppearance=apparence;
+  synchroniserCurseursVisage();
+}
+function synchroniserCurseursVisage(){
+  const champs={largeur:'largeur',hauteur:'hauteur',yeuxTaille:'yeux-taille',yeuxEcart:'yeux-ecart',sourcils:'sourcils',nez:'nez',bouche:'bouche'};
+  Object.entries(champs).forEach(([cle,id])=>{const el=document.getElementById('visage-'+id),out=document.getElementById('val-visage-'+id);if(el){el.value=apparence.visage?.[cle]??100;if(out)out.value=el.value+'%';}});
 }
 chargerApparence();
 function marquerChoix(){
   document.querySelectorAll('#createur [data-value]').forEach(b=>{
-    const zone=b.parentElement.id, val=b.dataset.value;
-    const actif=zone==='choix-peau'?val===apparence.peau:zone==='choix-yeux'?val===apparence.yeux.couleur:zone==='choix-cheveux'?val===apparence.cheveux.couleur:val===apparence.cheveux.style;
+    const zone=b.parentElement.id,val=b.dataset.value;
+    const actif=zone==='choix-peau'?val===apparence.peau:zone==='choix-yeux'?val===apparence.yeux.couleur:zone==='choix-cheveux'?val===apparence.cheveux.couleur:zone==='choix-coiffure'?val===apparence.cheveux.style:zone==='choix-barbe'?val===apparence.barbe:false;
     b.setAttribute('aria-pressed',String(actif));
   });
+  document.querySelectorAll('#choix-coiffure [data-value]').forEach(b=>{
+    const autorise=styleAutorise(b.dataset.value,profile?.genre||'homme');
+    b.hidden=!autorise;
+    b.disabled=!autorise;
+  });
+  document.getElementById('groupe-barbe').hidden=profile?.genre!=='homme';
 }
 function appliquerApparenceLocale(){
   window.__fdAppearance=apparence;
   if(perso&&window.FDPerso?.appliquer)FDPerso.appliquer(perso,apparence);
 }
-function afficherCreateur(){
+function afficherCreateur(mode='edition'){
   if(!profile)return;
-  chargerApparence();marquerChoix();createur.hidden=false;
+  createurMode=mode;
+  chargerApparence();marquerChoix();
+  tubeOptions.hidden=true;
+  createur.hidden=false;
+  personnageBtn.hidden=true;
   document.getElementById('createur-message').textContent='Tes choix seront sauvegardés sur cet appareil.';
 }
 function choisirApparence(e){
-  const b=e.target.closest('button[data-value]');if(!b)return;
+  const b=e.target.closest('button[data-value]');if(!b||b.disabled)return;
   const zone=b.parentElement.id,val=b.dataset.value;
   if(zone==='choix-peau')apparence.peau=val;
   else if(zone==='choix-yeux')apparence.yeux.couleur=val;
   else if(zone==='choix-cheveux')apparence.cheveux.couleur=val;
-  else if(zone==='choix-coiffure')apparence.cheveux.style=val;
+  else if(zone==='choix-coiffure'&&styleAutorise(val,profile?.genre))apparence.cheveux.style=val;
+  else if(zone==='choix-barbe'&&profile?.genre==='homme')apparence.barbe=val;
   marquerChoix();appliquerApparenceLocale();
 }
-['choix-peau','choix-yeux','choix-coiffure','choix-cheveux'].forEach(id=>document.getElementById(id).addEventListener('click',choisirApparence));
+['choix-peau','choix-yeux','choix-coiffure','choix-cheveux','choix-barbe'].forEach(id=>document.getElementById(id).addEventListener('click',choisirApparence));
+const champsVisage={
+  'visage-largeur':'largeur','visage-hauteur':'hauteur','visage-yeux-taille':'yeuxTaille',
+  'visage-yeux-ecart':'yeuxEcart','visage-sourcils':'sourcils','visage-nez':'nez','visage-bouche':'bouche'
+};
+Object.entries(champsVisage).forEach(([id,cle])=>{
+  const curseur=document.getElementById(id),sortie=document.getElementById('val-'+id);
+  curseur.addEventListener('input',()=>{
+    apparence.visage[cle]=Number(curseur.value);
+    if(sortie)sortie.value=curseur.value+'%';
+    appliquerApparenceLocale();
+  });
+});
+document.getElementById('creer-annuler').addEventListener('click',()=>{
+  createur.hidden=true;
+  if(cine&&cine.fini&&!cine.sortie){tubeOptions.hidden=false;personnageBtn.hidden=true;}
+  else personnageBtn.hidden=false;
+  chargerApparence();marquerChoix();appliquerApparenceLocale();
+});
 document.getElementById('creer-valider').addEventListener('click',()=>{
   if(!profile)return;
+  apparence.cheveux.style=normaliserStyle(apparence.cheveux.style,profile.genre);
+  if(profile.genre!=='homme')apparence.barbe='aucune';
   profile.apparence=JSON.parse(JSON.stringify(apparence));
   try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}
   catch(e){document.getElementById('createur-message').textContent='Impossible de sauvegarder. Vérifie le stockage du navigateur.';return;}
   window.__fdProfile=profile;window.__fdAppearance=profile.apparence;
   appliquerApparenceLocale();createur.hidden=true;
-  if(cine&&cine.fini&&!cine.sortie)sortirTube();
+  if(createurMode==='initial'&&cine&&cine.fini&&!cine.sortie){sortirTube();}
+  else if(cine&&cine.fini&&!cine.sortie){tubeOptions.hidden=false;personnageBtn.hidden=true;}
+  else personnageBtn.hidden=false;
 });
+personnageBtn.addEventListener('click',()=>afficherCreateur('edition'));
+document.getElementById('tube-modifier').addEventListener('click',()=>afficherCreateur('edition'));
+document.getElementById('tube-sortir').addEventListener('click',()=>{tubeOptions.hidden=true;sortirTube()});
 const ADMIN_KEY='free-dungeon.admin.local.v1';
 const ADMIN_PIN='2007';
 const essai=document.getElementById('essai');
@@ -460,7 +565,7 @@ const objets=[
 // cinématique des tubes : monter l'échelle puis plonger
 let cine=null;
 const fonduYeux=document.getElementById('fondu-yeux');
-function surPlongeon(){info.textContent='';if(!profile?.apparence){agir.hidden=true;afficherCreateur()}}
+function surPlongeon(){info.textContent='';agir.hidden=true;if(!profile?.apparence){afficherCreateur('initial')}else{tubeOptions.hidden=false;personnageBtn.hidden=true}}
 tubes.forEach(([x,z])=>objets.push({x,z:z-Math.sign(z)*1.9,r:1.1,nom:()=>'Monter',faire:()=>{
   cine={x,z,s:Math.sign(z),t:0,depart:perso.position.clone(),fini:false};
   fonduYeux.style.opacity='0';
@@ -519,6 +624,7 @@ function animerCine(t,dt){
   }
   jambes[0].rotation.x=jambe;jambes[1].rotation.x=-jambe;
   perso.userData.bras.forEach((b,i)=>b.rotation.x=bras<-1?bras:i?-bras:bras);
+  if(window.FDPerso?.plier)FDPerso.plier(perso);
   perso.visible=true;
   // caméra sous le lustre, au milieu de la pièce, tournée vers le tube choisi
   if(cam.fov!==72){cam.fov=72;cam.updateProjectionMatrix()}
@@ -530,7 +636,7 @@ function animerCine(t,dt){
   bulles.forEach(b=>b.position.y=.25+(b.userData.depart+t*.00025)%3.2);
   flammes.forEach((m,n)=>{m.scale.y=1+Math.sin(t/90+n*2)*.18+Math.sin(t/47+n)*.1;m.rotation.y=t/400+n});
   // fin de la sortie : le joueur reprend le contrôle
-  if(cine.sortie&&T>=7.6){angle=s>0?0:Math.PI;regard=-.55;fonduYeux.style.opacity='0';cine=null}
+  if(cine.sortie&&T>=7.6){angle=s>0?0:Math.PI;regard=-.55;fonduYeux.style.opacity='0';tubeOptions.hidden=true;personnageBtn.hidden=false;cine=null}
   if(window.__fdNet){
     if(t-(window.__fdLastSync||0)>100){window.__fdLastSync=t;window.__fdNet.send(t,{legs:[jambe,-jambe],arms:perso.userData.bras.map(b=>b.rotation.x),eyes:yeuxFermes,cinematic:true});}
     window.__fdNet.updateRemote();
@@ -555,68 +661,239 @@ function bloc(l,h,pr,c,x,y,z,parent=scene){
   const m=new THREE.Mesh(new THREE.BoxGeometry(l,h,pr),new THREE.MeshLambertMaterial({color:c}));
   m.position.set(x,y,z);parent.add(m);return m;
 }
-// module personnage (ChatGPT, adapté) : window.FDPerso = { defaut, creer(apparence) }
+// Module personnage hybride : géométrie low poly de Claude + apparence et animations conservées.
 (function(g){
   const T=g.THREE;
-  const defaut={v:1,genre:'homme',race:'humain',animal:null,peau:'#f0c29a',yeux:{couleur:'#111111'},
-    cheveux:{style:null,couleur:'#4a2b1c'},tenue:{haut:null,bas:'#33384f',accent:'#9b6b3c'}};
-  const fusion=(a,b)=>{const o=JSON.parse(JSON.stringify(a));for(const k in b||{})o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?fusion(o[k]||{},b[k]):b[k];return o};
+  const visageDefaut={largeur:100,hauteur:100,yeuxTaille:100,yeuxEcart:100,sourcils:100,nez:100,bouche:100};
+  const defaut={v:2,genre:'homme',race:'humain',animal:null,peau:'#e6a878',
+    yeux:{couleur:'#33231a'},cheveux:{style:null,couleur:'#4a2b1c'},
+    tenue:{haut:'#c4a273',bas:'#543826',accent:'#66452e'},barbe:'aucune',visage:{...visageDefaut}};
+  const fusion=(a,b)=>{
+    const o=JSON.parse(JSON.stringify(a));
+    for(const k in b||{})o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?fusion(o[k]||{},b[k]):b[k];
+    return o;
+  };
   const groupe=(p,nom,x=0,y=0,z=0)=>{const q=new T.Group();q.name=nom;q.position.set(x,y,z);p.add(q);return q};
-  const boite=(p,l,h,d,c,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(l,h,d),new T.MeshLambertMaterial({color:c}));m.position.set(x,y,z);p.add(m);return m};
   function creerModele(apparence){
-    const a=fusion(defaut,apparence),f=a.genre==='femme',peau=a.peau,haut=a.tenue.haut||(f?'#765078':'#51404a');
+    const a=fusion(defaut,apparence),f=a.genre==='femme',peau=a.peau;
+    const haut=a.tenue.haut||'#c4a273',bas=a.tenue.bas||'#543826',cuir=a.tenue.accent||'#66452e';
+    const fonce='#40291b',c=a.cheveux.couleur||'#4a2b1c';
     const root=new T.Group();root.userData.apparence=a;
-    const corps=groupe(root,'corps'),torse=f?.46:.54;
-    boite(corps,torse,.45,.35,haut,0,.55,0);
-    if(f){boite(corps,.50,.16,.37,haut,0,.375,0);boite(corps,.22,.12,.02,'#d8c6d9',0,.665,.183);boite(corps,.52,.055,.39,a.tenue.accent,0,.44,0)}
-    else{boite(corps,.28,.2,.02,'#c8b7a0',0,.61,.183);boite(corps,.56,.055,.37,a.tenue.accent,0,.39,0)}
-    const tete=groupe(root,'tete',0,1.16,0);
-    const peauMesh=boite(tete,.8,.75,.75,peau,0,0,0);peauMesh.userData.fdPart='peau';
-    const yeux=groupe(tete,'yeux');[-.18,.18].forEach(x=>{const m=boite(yeux,.1,.14,.025,a.yeux.couleur,x,.02,.389);m.userData.fdPart='yeux'});
-    // Paupières : ouvertes par défaut, elles recouvrent les yeux pendant le sommeil dans le tube.
-    const paupieres=[-.18,.18].map(x=>{const p=boite(tete,.115,.14,.035,peau,x,.02,.411);p.userData.fdPart='peau';p.scale.y=.001;return p});
-    const nez=groupe(tete,'nez');const nezMesh=boite(nez,.105,.09,.055,peau,0,-.115,.397);nezMesh.userData.fdPart='peau';
-    const bouche=groupe(tete,'bouche');boite(bouche,f?.16:.14,.035,.025,f?'#8c4d55':'#65443b',0,-.245,.389);
-    const cheveux=groupe(tete,'cheveux'),c=a.cheveux.couleur;
-    const faireCoiffure=(nom,style)=>{
-      const grp=groupe(cheveux,nom);grp.visible=style;
-      const long=nom==='long'||nom==='mi-long';
-      [[.88,.22,.82,0,.385,-.005],[.82,.13,.2,0,.285,.315],[.24,.2,.17,-.25,.235,.355],[.22,.27,.17,-.035,.205,.365],
-       [.23,.17,.17,.22,.25,.355],[.78,.35,.15,0,.12,-.385]]
-      .concat(nom==='long'?[[.18,.66,.22,-.355,-.12,-.245],[.18,.66,.22,.355,-.12,-.245],[.74,.4,.15,0,-.12,-.405],[.16,.18,.2,-.35,-.48,-.245],[.16,.18,.2,.35,-.48,-.245]]
-        :nom==='mi-long'?[[.16,.42,.2,-.355,-.02,-.245],[.16,.42,.2,.355,-.02,-.245],[.7,.3,.15,0,-.02,-.405]]
-        :[[.13,.2,.18,-.365,.12,.17],[.13,.2,.18,.365,.12,.17]])
-      .forEach(([l,h,d,x,y,z])=>{const m=boite(grp,l,h,d,c,x,y,z);m.userData.fdPart='cheveux'});
-      return grp;
+    const mat=col=>new T.MeshPhongMaterial({color:col,flatShading:true,shininess:0,specular:0,side:T.DoubleSide});
+    const forme=(p,geo,col,x=0,y=0,z=0,part=null)=>{
+      const m=new T.Mesh(geo,mat(col));m.position.set(x,y,z);if(part)m.userData.fdPart=part;p.add(m);return m;
     };
-    const coiffures={court:faireCoiffure('court',false), 'mi-long':faireCoiffure('mi-long',false),long:faireCoiffure('long',false)};
-    const styleInitial=['court','mi-long','long'].includes(a.cheveux.style)?a.cheveux.style:(f?'long':'court');
-    coiffures[styleInitial].visible=true;
-    // bras puis jambes : gauche (x négatif) en premier
-    const bras=[-.33,.33].map(x=>{const p=groupe(root,'bras',x,.74,0),l=f?.13:.16;
-      boite(p,l+.015,.14,.22,haut,0,-.04,0);boite(p,l,.3,.2,haut,0,-.14,0);const avantBras=boite(p,l-.01,.13,.18,peau,0,-.355,.015);avantBras.userData.fdPart='peau';return p});
-    const jambes=[-.13,.13].map(x=>{const p=groupe(root,'jambe',x,.35,0),l=f?.16:.19;
-      boite(p,l,.35,.22,a.tenue.bas,0,-.175,0);boite(p,l+.015,.12,.29,'#292b35',0,-.29,.035);return p});
-    root.userData.bras=bras;root.userData.jambes=jambes;
-    root.userData.parties={corps,tete,yeux,nez,bouche,cheveux,bras,jambes,coiffures};
-    root.userData.paupieres=paupieres;
+    const bloc3=(p,l,h,d,col,x,y,z,rz=0,part=null)=>{
+      const m=forme(p,new T.BoxGeometry(l,h,d),col,x,y,z,part);m.rotation.z=rz;return m;
+    };
+    const tronc=(p,rh,rb,h,col,y,prof=1,ouvert=false,part=null)=>{
+      const m=forme(p,new T.CylinderGeometry(rh,rb,h,8,1,ouvert,Math.PI/8),col,0,y,0,part);m.scale.z=prof;return m;
+    };
+    const roc=(p,r,col,x,y,z,sx=1,sy=1,sz=1,part=null)=>{
+      const m=forme(p,new T.IcosahedronGeometry(r,0),col,x,y,z,part);m.scale.set(sx,sy,sz);return m;
+    };
+
+    // Corps facetté : même gabarit pour les deux genres, avec des volumes légèrement différenciés.
+    const corps=groupe(root,'corps'),ep=f?.165:.195,taille=f?.12:.145;
+    tronc(corps,taille+.01,taille+.02,.13,bas,.72,.7);
+    tronc(corps,ep,taille,.32,haut,1.02,.66);
+    tronc(corps,.08,ep,.06,haut,1.21,.66);
+    tronc(corps,.05,.058,.12,peau,1.26);
+    // Col en V et lacets sur la tunique.
+    const devant=y=>(y<=1.18?taille+(ep-taille)*(y-.86)/.32:ep+(.08-ep)*(y-1.18)/.06)*.61+.003;
+    const pt=(x,y)=>new T.Vector3(x,y,devant(y));
+    const colGeo=new T.BufferGeometry().setFromPoints([
+      pt(-.036,1.22),pt(-.048,1.18),pt(.036,1.22),
+      pt(.036,1.22),pt(-.048,1.18),pt(.048,1.18),
+      pt(-.048,1.18),pt(0,1.09),pt(.048,1.18)
+    ]);
+    colGeo.computeVertexNormals();forme(corps,colGeo,peau);
+    [-.7,.7].forEach(r=>bloc3(corps,.055,.012,.008,fonce,0,1.12,devant(1.12)+.006,r));
+    tronc(corps,taille+.018,taille+.018,.07,fonce,.86,.72);
+    // Bas de tunique irrégulier, facetté.
+    const h=f?.27:.21,geo=new T.CylinderGeometry(taille+.008,f?.23:.19,h,8,1,true),v=geo.attributes.position;
+    for(let i=0;i<v.count;i++)if(v.getY(i)<0&&i%2)v.setY(i,v.getY(i)-.045);
+    forme(corps,geo,haut,0,.84-h/2,0);
+    // Petite pièce rapiécée et ceinture pauvre.
+    bloc3(corps,.075,.09,.012,cuir,-.095,.77,.09,-.12);
+    bloc3(corps,.12,.045,.025,fonce,0,.86,.105);
+    bloc3(corps,.055,.052,.025,cuir,0,.86,.122);
+    // Coutures et petite pièce rapiécée : détails simples, peu coûteux à afficher.
+    bloc3(corps,.055,.055,.014,'#8b6846',.105,.91,.086,.16);
+    [-.025,.025].forEach(x=>bloc3(corps,.008,.045,.006,'#8a6c4d',x,.995,.103));
+    // Tête facettée : volumes polygonaux doux, visage lisible à distance de jeu.
+    const tete=groupe(root,'tete',0,1.45,0);
+    const crane=forme(tete,new T.IcosahedronGeometry(.18,0),peau,0,.055,0,'peau');
+    crane.scale.set(.96,1.02,.82);
+    const machoire=forme(tete,new T.IcosahedronGeometry(.135,0),peau,0,-.085,.018,'peau');
+    machoire.scale.set(1.02,.78,.78);
+    // Joues discrètes pour éviter l'effet de tête cylindrique.
+    [-1,1].forEach(side=>roc(tete,.052,peau,side*.112,-.035,.075,.82,.9,.72,'peau'));
+    const yeux=groupe(tete,'yeux'),yeuxMeshes=[];
+    const blancYeux=new T.MeshPhongMaterial({color:0xf2e9dc,flatShading:true,shininess:0});
+    const pupilleMat=new T.MeshPhongMaterial({color:a.yeux.couleur,flatShading:true,shininess:0});
+    [-.065,.065].forEach(x=>{
+      const blanc=forme(yeux,new T.IcosahedronGeometry(.027,0),0xffffff,x,.006,.145,'yeux');blanc.scale.set(1.05,1.28,.42);blanc.material=blancYeux;
+      const iris=forme(yeux,new T.IcosahedronGeometry(.014,0),a.yeux.couleur,x,.004,.158,'yeux');iris.scale.set(.82,1.05,.42);iris.material=pupilleMat;yeuxMeshes.push(iris);
+      forme(yeux,new T.IcosahedronGeometry(.006,0),0x211a16,x,.004,.164,'yeux');
+    });
+    const paupieres=[-.065,.065].map(x=>{
+      const p=forme(tete,new T.IcosahedronGeometry(.031,0),peau,x,.008,.15,'peau');p.scale.set(1.05,1.25,.4);p.scale.y=.001;return p;
+    });
+    const nez=groupe(tete,'nez');
+    const nezMesh=forme(nez,new T.ConeGeometry(.027,.075,5),peau,0,-.035,.158,'peau');nezMesh.rotation.x=Math.PI/2;
+    roc(nez,.018,peau,0,-.067,.164,1.15,.7,.8,'peau');
+    const bouche=groupe(tete,'bouche');
+    const boucheMesh=bloc3(bouche,.052,.009,.012,'#8a4f3e',0,-.105,.142,0,'bouche');
+    const menton=roc(tete,.035,peau,0,-.13,.065,1.2,.65,.7,'peau');
+    const sourcils=groupe(tete,'sourcils'),sourcilsMeshes=[];
+    [-.065,.065].forEach(x=>sourcilsMeshes.push(bloc3(sourcils,.065,.014,.016,fonce,x,.047,.155,x>0?.07:-.07,'cheveux')));
+    [-.18,.18].forEach(x=>roc(tete,.042,peau,x,-.005,0,.55,1.1,.8,'peau'));
+
+    // Coiffures low poly à volumes anguleux : courts, mi-longs et longs.
+    const cheveux=groupe(tete,'cheveux'),coiffures={};
+    const cheveuxMat=couleur=>couleur;
+    function faireCoiffure(style){
+      const grp=groupe(cheveux,'coiffure-'+style);
+      const cheveuxCouleur=cheveuxMat(c);
+      const calotte=forme(grp,new T.IcosahedronGeometry(.17,0),cheveuxCouleur,0,.16,-.005,'cheveux');
+      calotte.scale.set(1.08,.68,.92);
+      // Quelques mèches anguleuses lisibles, sans multiplier inutilement les polygones.
+      roc(grp,.075,cheveuxCouleur,-.075,.19,.075,1.15,.58,.9,'cheveux');
+      roc(grp,.078,cheveuxCouleur,.035,.205,.07,1.25,.62,.9,'cheveux');
+      roc(grp,.06,cheveuxCouleur,.105,.16,.035,1.05,.7,.9,'cheveux');
+      const frange=forme(grp,new T.ConeGeometry(.065,.13,5),cheveuxCouleur,-.055,.105,.145,'cheveux');frange.rotation.z=-.42;frange.rotation.x=.18;
+      if(style!=='court'){
+        [-1,1].forEach(side=>{
+          const longueur=style==='long'?.39:.22;
+          const m=forme(grp,new T.CylinderGeometry(.075,.055,longueur,5,1),cheveuxCouleur,side*.17,-.10-longueur*.28,.015,'cheveux');
+          m.rotation.z=-side*.08;
+        });
+        if(style==='long'){
+          const arriere=forme(grp,new T.ConeGeometry(.13,.43,6),cheveuxCouleur,0,-.12,-.17,'cheveux');
+          arriere.rotation.x=Math.PI+.12;
+        }
+      }
+      return grp;
+    }
+    coiffures.court=faireCoiffure('court');
+    coiffures['mi-long']=faireCoiffure('mi-long');
+    coiffures.long=faireCoiffure('long');
+    const styleInitial=styleAutoriseLocal(a.cheveux.style,a.genre)?a.cheveux.style:(f?'long':'court');
+    Object.entries(coiffures).forEach(([nom,grp])=>grp.visible=nom===styleInitial);
+
+    // Barbe et moustache : options masculines seulement.
+    const pilosite=groupe(tete,'pilosite');
+    const moustache=bloc3(pilosite,.11,.025,.025,c,0,-.075,.15,0,'cheveux');
+    const barbeMenton=roc(pilosite,.055,c,0,-.145,.105,.9,1.25,.8,'cheveux');
+    const barbeJoues=[-.13,.13].map(x=>roc(pilosite,.035,c,x,-.105,.09,.8,1.5,.8,'cheveux'));
+    const barbeStyle=a.genre==='homme'&&['moustache','courte','complete'].includes(a.barbe)?a.barbe:'aucune';
+    pilosite.visible=barbeStyle!=='aucune';
+    moustache.visible=barbeStyle!=='aucune';
+    barbeMenton.visible=barbeStyle==='courte'||barbeStyle==='complete';
+    barbeJoues.forEach(m=>m.visible=barbeStyle==='complete');
+
+    // Bras : épaule, bras supérieur, coude, avant-bras, main.
+    const coudes=[],mains=[];
+    const bras=[-1,1].map(side=>{
+      const p=groupe(root,'bras',side*(ep+.035),1.15,0);p.rotation.z=side*.13;
+      roc(p,.078,haut,0,0,0,1.08,1,.95);
+      tronc(p,.072,.052,.22,haut,-.105,.92);
+      tronc(p,.061,.061,.052,cuir,-.225,.92);
+      const coude=groupe(p,'coude',0,-.25,0);coudes.push(coude);
+      roc(coude,.043,peau,0,0,0);
+      tronc(coude,.05,.034,.22,peau,-.1,.92);
+      roc(coude,.034,peau,0,-.045,.012,.9,1.15,.9);
+      // brassard de tissu/cuir et main simplifiée.
+      tronc(coude,.052,.052,.055,fonce,-.19,.92);
+      const main=groupe(coude,'main',0,-.24,0);mains.push(main);
+      roc(main,.038,peau,0,-.015,0,.9,1.1,.8);
+      bloc3(main,.025,.065,.028,peau,-side*.035,-.045,.025,-side*.2);
+      return p;
+    });
+
+    // Jambes : pantalon, genou, bas de jambe et bottes. Les semelles reposent à y=0.
+    const genoux=[];
+    const jambes=[-1,1].map(side=>{
+      const p=groupe(root,'jambe',side*.095,.66,0);
+      tronc(p,.092,.068,.33,bas,-.15,.92);
+      // Renfort polygonal discret sur le pantalon.
+      roc(p,.055,cuir,side*.012,-.245,.046,.95,.62,.42);
+      const genou=groupe(p,'genou',0,-.32,0);genoux.push(genou);
+      roc(genou,.072,bas,0,0,0,1.02,1,.92);
+      tronc(genou,.068,.078,.09,bas,-.04,.9);
+      tronc(genou,.082,.07,.075,haut,-.11,.9);
+      tronc(genou,.066,.055,.17,cuir,-.22,.9);
+      bloc3(genou,.125,.075,.2,cuir,0,-.3025,.035);
+      bloc3(genou,.13,.022,.21,fonce,0,-.329,.035);
+      return p;
+    });
+
+    Object.assign(root.userData,{bras,jambes,coudes,genoux,mains,paupieres});
+    root.userData.parties={corps,tete,yeux,nez,bouche,sourcils,pilosite,cheveux,bras,jambes,coiffures};
+    root.userData.visageMeshes={crane,machoire,yeux:yeuxMeshes,paupieres,nez:nezMesh,bouche:boucheMesh,sourcils:sourcilsMeshes};
+    root.userData.pilosite={groupe:pilosite,moustache,menton:barbeMenton,joues:barbeJoues};
     root.userData.apparence=a;
+    appliquer(root,a);
+    plier(root);
     return root;
+  }
+  function styleAutoriseLocal(style,genre){
+    if(genre==='femme')return style==='mi-long'||style==='long';
+    return style==='court'||style==='mi-long';
   }
   function appliquer(root,patch){
     if(!root)return;
     const a=fusion(root.userData.apparence||defaut,patch||{});
+    const genre=a.genre==='femme'?'femme':'homme';
+    const style=styleAutoriseLocal(a.cheveux.style,genre)?a.cheveux.style:(genre==='femme'?'long':'court');
     root.traverse(m=>{
       if(!m.isMesh||!m.userData.fdPart)return;
-      const couleur=m.userData.fdPart==='peau'?a.peau:m.userData.fdPart==='yeux'?a.yeux.couleur:a.cheveux.couleur;
+      const key=m.userData.fdPart;
+      const couleur=key==='peau'?a.peau:key==='yeux'?a.yeux.couleur:key==='bouche'?'#8a4f3e':a.cheveux.couleur;
       m.material.color.set(couleur);
     });
     const styles=root.userData.parties?.coiffures||{};
-    const style=['court','mi-long','long'].includes(a.cheveux.style)?a.cheveux.style:(a.genre==='femme'?'long':'court');
     Object.entries(styles).forEach(([nom,grp])=>grp.visible=nom===style);
+    const pil=root.userData.pilosite;
+    if(pil){
+      const b=genre==='homme'&&['moustache','courte','complete'].includes(a.barbe)?a.barbe:'aucune';
+      pil.groupe.visible=b!=='aucune';pil.moustache.visible=b!=='aucune';
+      pil.menton.visible=b==='courte'||b==='complete';pil.joues.forEach(m=>m.visible=b==='complete');
+    }
+    const v={...visageDefaut,...(a.visage||{})},parts=root.userData.visageMeshes;
+    if(parts){
+      parts.crane.scale.set(v.largeur/100,v.hauteur/100,.9);
+      parts.machoire.scale.set(v.largeur/100,v.hauteur/100,.9);
+      parts.yeux.forEach((m,i)=>{
+        m.scale.set(v.yeuxTaille/100,v.yeuxTaille/100,1);
+        m.position.x=(i===0?-.065:.065)*(v.yeuxEcart/100);
+      });
+      (parts.paupieres||[]).forEach((m,i)=>{
+        m.scale.x=v.yeuxTaille/100;
+        m.position.x=(i===0?-.065:.065)*(v.yeuxEcart/100);
+      });
+      parts.nez.scale.set(v.nez/100,v.nez/100,v.nez/100);
+      parts.bouche.scale.x=v.bouche/100;
+      parts.sourcils.forEach((m,i)=>{
+        m.scale.set(v.sourcils/100,v.sourcils/100,1);
+        m.position.x=(i===0?-.065:.065)*(v.yeuxEcart/100);
+      });
+    }
     root.userData.apparence=a;
   }
-  g.FDPerso={defaut,creer:creerModele,appliquer};
+  function plier(root){
+    const u=root&&root.userData;if(!u||!u.genoux)return;
+    u.coudes.forEach((q,i)=>{
+      const swing=Math.abs(u.bras[i].rotation.x);
+      q.rotation.x=-.10-Math.min(.75,swing)*.35;
+    });
+    u.genoux.forEach((q,i)=>{
+      const swing=u.jambes[i].rotation.x;
+      q.rotation.x=Math.max(0,swing)*.55;
+    });
+  }
+  g.FDPerso={defaut,creer:creerModele,appliquer,plier};
 })(window);
 // Le genre du personnage vient de l'identité choisie sur cet appareil.
 // Le bouton de test n'est visible qu'après déverrouillage local administrateur.
@@ -1194,6 +1471,7 @@ function boucle(t){
   const pas=n>.15?Math.sin(t/90)*.6:0;
   jambes[0].rotation.x=pas;jambes[1].rotation.x=-pas;
   perso.userData.bras.forEach((b,i)=>b.rotation.x=i?pas:-pas);
+  if(window.FDPerso?.plier)FDPerso.plier(perso);
   const p=perso.position,k=cam.aspect<1?1.45:1,champ=fps?75:50;
   if(cam.fov!==champ){cam.fov=champ;cam.updateProjectionMatrix()}
   perso.visible=!fps;
@@ -1289,6 +1567,7 @@ addEventListener('blur',()=>touches.clear());
 function demarrerJeu(){
   if(!profile){identityBox.hidden=false;pendingStart=true;return;}
   a.hidden=true;j.hidden=false;
+  tubeOptions.hidden=true;personnageBtn.hidden=false;
   try{
     if(!rendu)creer();
     salle=0;passage=false;ouverte=false;parle=false;cine=null;tp=-1e9;eloigne=true;perso.position.set(0,0,0);perso.rotation.y=Math.PI;angle=0;regard=-.75;dist=5;fps=false;
