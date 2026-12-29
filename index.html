@@ -94,9 +94,6 @@ body:has(#dessin:not([hidden])) :is(#profil-badge,#admin){display:none}
   #vues{grid-area:1/2/3/3;flex-direction:column;justify-content:flex-start}
   #feuille{height:100%}
 }
-#fin{position:fixed;inset:0;z-index:999;background:#000;display:grid;place-items:center;text-align:center;padding:1rem}
-#fin b{font:400 min(22vw,9rem)/1.05 "Pirata One",Georgia,serif;color:#fff;opacity:0;animation:pouf .5s 1.6s cubic-bezier(.2,2.2,.5,1) forwards}
-@keyframes pouf{from{opacity:0;transform:scale(.2) rotate(-12deg)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -123,16 +120,15 @@ body:has(#dessin:not([hidden])) :is(#profil-badge,#admin){display:none}
   <h1>Salle de jeux</h1>
   <p>Choisis ton jeu et entre dans le cercle.</p>
   <div class="cercle"><button id="jouer">Free Dungeon</button></div>
-  <button id="inviter" hidden>Inviter</button>
+  <button id="inviter">Inviter</button>
   <div id="invitation" class="fenetre" hidden>
     <div id="qr"></div>
     <input id="lien" readonly aria-label="Lien d’invitation">
     <button id="inv-copier">Copier le lien</button>
     <button id="inv-fermer">Fermer</button>
   </div>
-  <button id="ouvrir" hidden>Dessin test jeu</button>
+  <button id="ouvrir">Dessin test jeu</button>
 </main>
-<div id="fin" hidden></div>
 <div id="jeu" hidden>
   <div id="flash"></div>
   <p id="info"></p>
@@ -1673,7 +1669,6 @@ const demon=(()=>{
       cible=null;agir.hidden=true;parle=false;info.textContent='';lacher();cine=null;
     }
     if(captif&&(captif.n!==e.n||iMoi<0))relacher();
-    if(captif&&traverse&&e.t>1.3)blague();
     const enTunnel=captif&&traverse,ici=ejecte?e.dest:e.salle;
     if(captif){
       if(traverse||ejecte){captif.passe=true;captif.lieu=e.lieux[moi]||null}
@@ -1856,11 +1851,6 @@ function finImage(t,dt,pose){
   reseau.distants.forEach((g,id)=>{const tag=g.userData.fdNameTag;tag.visible=!(demon.captif()&&demon.tient(id))&&cam.position.distanceTo(tag.getWorldPosition(vers))<=14});
   rendu.render(scene,cam);
   anim=requestAnimationFrame(boucle);
-}
-function blague(){
-  if(!$('fin').hidden)return;
-  $('fin').innerHTML='<b>Kevin tu pue</b>';$('fin').hidden=false;
-  setTimeout(()=>{$('retour').click();if(document.activeElement)document.activeElement.blur()},0);
 }
 function teleporter(){
   passage=true;flash.style.opacity=1;
