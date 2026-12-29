@@ -26,11 +26,6 @@ h1{font-size:min(5rem,13vw,10vh)}
 #jeu{position:fixed;inset:0;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
 #jeu canvas{display:block}
 #retour{position:absolute;top:calc(env(safe-area-inset-top,0px) + .75rem);left:.75rem;font-size:1.1rem;padding:.3rem .8rem;z-index:25}
-#personnage{position:absolute;top:calc(env(safe-area-inset-top,0px) + .75rem);right:.75rem;font-size:1.1rem;padding:.3rem .8rem;z-index:25}
-#tube-options{position:absolute;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 1.25rem);transform:translateX(-50%);width:min(92vw,24rem);padding:14px;border:1px solid var(--rune);border-radius:12px;background:#141826f5;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 24px #000b}
-#tube-options[hidden]{display:none!important}
-#tube-options p{margin:auto}
-#tube-options button{font:1.1rem Alegreya,Georgia,serif;padding:.45rem .7rem}
 #info{position:absolute;left:0;right:0;top:22%;margin:auto;text-align:center;pointer-events:none;text-shadow:0 0 8px #000}
 #stick{position:absolute;left:1.5rem;bottom:calc(env(safe-area-inset-bottom,0px) + 1.5rem);width:120px;height:120px;border-radius:50%;border:2px solid var(--rune);background:#6fd6c822;touch-action:none}
 #boule{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:var(--rune);pointer-events:none}
@@ -43,8 +38,6 @@ h1{font-size:min(5rem,13vw,10vh)}
 #dessin canvas{flex:1;min-height:0;width:100%;border-radius:8px;touch-action:none;background:#fff}
 #fermer{position:absolute;top:calc(env(safe-area-inset-top,0px) + .75rem);left:.75rem}
 .cercle{width:min(72vw,17rem,38vh)!important;margin:0 auto}
-#jouer{display:block;width:100%;max-width:100%;justify-self:center;margin:0 auto;white-space:normal;font-size:clamp(1.2rem,6vw,2rem);padding:.3em .35em}
-#profil-badge{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #vues{display:flex;gap:6px;justify-content:flex-end}
 #dessin #vues button{font:.8rem Alegreya,serif;padding:3px}
 #vues canvas{display:block;width:64px;height:64px;flex:none;border-radius:4px}
@@ -52,37 +45,33 @@ h1{font-size:min(5rem,13vw,10vh)}
 #apercu{position:fixed;inset:0;z-index:5;background:var(--nuit);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;text-align:center}
 #apercu img{max-width:100%;max-height:70%;min-height:0;background:#fff}
 #flash{position:absolute;inset:0;background:radial-gradient(circle,#fff,#a040ff 40%,#14041f);opacity:0;pointer-events:none;transition:opacity .4s}
-#fondu-yeux{position:absolute;inset:0;z-index:20;background:#000;opacity:0;pointer-events:none;will-change:opacity}
 #plan{position:fixed;inset:0;z-index:4;background:var(--nuit);display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px)}
 #dessin #grand{background:none}
-#identite[hidden]{display:none!important}
-#createur{position:fixed;inset:0;z-index:110;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(8,10,18,.97);color:var(--os);font-family:Alegreya,Georgia,serif}
-#createur .panneau{width:min(100%,560px);max-height:calc(100dvh - 24px);overflow:auto;background:linear-gradient(145deg,#30364a,#171c2b);border:1px solid var(--rune);border-radius:16px;padding:16px;box-shadow:0 12px 50px #000b}
-#createur h2{font:2rem 'Pirata One',Georgia,serif;text-align:center;margin-bottom:4px}
-#createur .intro{text-align:center;color:#c9c3b5;font-size:.95rem;margin-bottom:12px}
-#createur .groupe{margin:12px 0;padding:10px;border:1px solid #ffffff24;border-radius:10px}
-#createur .groupe h3{font:1.2rem 'Pirata One',Georgia,serif;margin-bottom:8px;color:var(--rune)}
-#createur .choix{display:flex;flex-wrap:wrap;gap:8px}
-#createur button.choix-btn{font:1rem Alegreya,Georgia,serif;padding:.45rem .7rem;border:1px solid #8790a7;background:#20283a;border-radius:8px}
-#createur button.choix-btn[aria-pressed=true]{border-color:var(--rune);background:#31504f;box-shadow:0 0 0 1px var(--rune)}
-#createur .pastille{width:38px;height:38px;min-width:38px;padding:0;border-radius:50%;border:2px solid #ffffff88;background:var(--swatch);font-size:0}
-#createur .pastille[aria-pressed=true]{outline:3px solid var(--rune);outline-offset:2px}
-#createur .actions{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
-#createur .actions button{font:1.05rem Alegreya,Georgia,serif;padding:.5rem .75rem}
-#createur button:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed}
-#createur .reglage{display:flex;justify-content:space-between;gap:12px;margin:9px 0 2px;font-size:.98rem}
-#createur .reglage output{color:var(--rune);font-variant-numeric:tabular-nums;font-weight:bold}
-#createur .curseur-visage{display:block;width:100%;height:28px;accent-color:var(--rune);touch-action:pan-y}
-@media(max-height:620px){#createur{align-items:flex-start}#createur .panneau{max-height:calc(100dvh - 12px);padding:10px}#createur .groupe{margin:7px 0;padding:7px}}
-#identite input,#identite select{width:100%;min-width:0}
 [hidden]{display:none!important}
 #plein{position:fixed;top:calc(env(safe-area-inset-top,0px) + .75rem);right:.75rem;z-index:2;font-size:1.1rem;padding:.3rem .8rem}
+#jouer{display:block;width:100%;max-width:100%;justify-self:center;margin:0 auto;white-space:normal;font-size:clamp(1.2rem,6vw,2rem);padding:.3em .35em}
+#profil-badge{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #profil-badge{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + .75rem);left:.75rem;max-width:calc(100vw - 9rem);padding:.35rem .7rem;border:1px solid var(--rune);border-radius:8px;background:#141826ed;color:var(--os);font:.95rem/1.2 Alegreya,Georgia,serif;box-shadow:0 2px 10px #0008;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;touch-action:manipulation}
 #profil-badge small{display:block;color:var(--rune);font-size:.72rem}
 @media(max-height:700px){main{gap:.35rem;padding-top:calc(env(safe-area-inset-top,0px) + 3.2rem);padding-bottom:calc(env(safe-area-inset-bottom,0px) + .35rem)}main h1{font-size:min(3.2rem,10vw,8vh)}main .cercle{width:min(48vw,25vh)!important}main button{font-size:1.55rem;padding:.35rem .9rem}main .cercle button{font-size:min(1.6rem,6vw,5vh)}}
+#identite input,#identite select{width:100%;min-width:0}
+#identite[hidden]{display:none!important}
+body:has(#dessin:not([hidden])) #profil-badge,body:has(#dessin:not([hidden])) #admin{display:none!important}
+#admin{position:fixed;z-index:26;left:.75rem;top:calc(env(safe-area-inset-top,0px) + 4rem);display:flex;gap:6px;align-items:center;background:var(--pierre);padding:6px;border-radius:8px}
+#admin input{width:7rem;padding:.3rem}
+#admin button{font-size:1rem;padding:.2rem .6rem}
+@media(orientation:landscape) and (max-height:600px){
+  #accueil{display:grid;grid-template-columns:auto minmax(0,18rem);align-content:center;justify-content:center;align-items:center;justify-items:center;gap:.5rem 2.5rem}
+  #accueil[hidden]{display:none}
+  #accueil .cercle{grid-column:1;grid-row:1/span 4;width:min(62vh,38vw)!important;margin:12px}
+  #accueil>:not(.cercle){grid-column:2}
+  #accueil #jouer{width:82%;white-space:normal;line-height:1.05;font-size:min(2.2rem,10vh)}
+  #accueil #inviter{margin:0!important}
+}
 </style>
 </head>
 <body>
+<button id="plein" type="button">Plein écran</button>
 <div id="identite" hidden style="position:fixed;inset:0;z-index:100;background:#141826f5;display:flex;align-items:center;justify-content:center;padding:1.2rem">
   <form id="identite-form" style="width:min(100%,26rem);background:#262d42;border:2px solid #6fd6c8;border-radius:14px;padding:1.4rem;display:flex;flex-direction:column;gap:1rem;text-align:left">
     <h2 style="font:2rem 'Pirata One',Georgia,serif;text-align:center">Bienvenue dans Free Dungeon</h2>
@@ -94,13 +83,13 @@ h1{font-size:min(5rem,13vw,10vh)}
     </select>
     <label for="identite-pseudo">Ton pseudo</label>
     <input id="identite-pseudo" required minlength="2" maxlength="18" autocomplete="nickname" placeholder="Ex. DragonMaster" style="font:1.1rem Alegreya,Georgia,serif;padding:.65rem;border-radius:6px;background:#141826;color:#ece6d6;border:1px solid #6fd6c8">
-    <button type="submit" style="font-size:1.5rem">Valider mon identité</button>
+    <button id="identite-ok" type="button" style="font-size:1.5rem">Valider mon identité</button>
     <small style="text-align:center;color:#c9c3b5">Ton identité sera conservée sur cet appareil.</small>
   </form>
 </div>
-<button id="plein" type="button">Plein écran</button>
+<div id="profil-badge" hidden><span id="profil-pseudo"></span><small>Identité sauvegardée</small></div>
+<div id="admin" hidden><input id="admin-code" type="password" inputmode="numeric" aria-label="Code administrateur" placeholder="Code"><button id="admin-ok" type="button">OK</button></div>
 <main id="accueil">
-  <div id="profil-badge" hidden aria-label="Identité sauvegardée"><span id="profil-pseudo"></span><small>Identité sauvegardée</small></div>
   <h1>Salle de jeux</h1>
   <p>Choisis ton jeu et entre dans le cercle.</p>
   <div class="cercle"><button id="jouer">Free Dungeon</button></div>
@@ -113,97 +102,10 @@ h1{font-size:min(5rem,13vw,10vh)}
   </div>
   <button id="ouvrir">Dessin test jeu</button>
 </main>
-<div id="createur" hidden role="dialog" aria-modal="true" aria-labelledby="createur-titre">
-  <div class="panneau">
-    <h2 id="createur-titre">Ton personnage</h2>
-    <p class="intro">Personnalise ton apparence avant de commencer l’aventure.</p>
-    <section class="groupe">
-      <h3>Couleur de peau</h3>
-      <div class="choix" id="choix-peau">
-        <button type="button" class="pastille" style="--swatch:#f7dfc8" data-value="#f7dfc8" aria-label="Peau porcelaine" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#f4d0ad" data-value="#f4d0ad" aria-label="Peau très claire" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#e7b98f" data-value="#e7b98f" aria-label="Peau claire" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#c98d67" data-value="#c98d67" aria-label="Peau mate" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#ad7656" data-value="#ad7656" aria-label="Peau hâlée" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#986044" data-value="#986044" aria-label="Peau brune" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#754b3b" data-value="#754b3b" aria-label="Peau brune foncée" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#593b30" data-value="#593b30" aria-label="Peau foncée" aria-pressed="false">.</button>
-      </div>
-    </section>
-    <section class="groupe">
-      <h3>Couleur des yeux</h3>
-      <div class="choix" id="choix-yeux">
-        <button type="button" class="pastille" style="--swatch:#4b83a6" data-value="#4b83a6" aria-label="Yeux bleus" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#6ca7c8" data-value="#6ca7c8" aria-label="Yeux bleu clair" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#568b55" data-value="#568b55" aria-label="Yeux verts" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#9b9b48" data-value="#9b9b48" aria-label="Yeux noisette" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#76502f" data-value="#76502f" aria-label="Yeux marron" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#777b83" data-value="#777b83" aria-label="Yeux gris" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#17191e" data-value="#17191e" aria-label="Yeux noirs" aria-pressed="false">.</button>
-      </div>
-    </section>
-    <section class="groupe" id="groupe-visage">
-      <h3>Forme du visage</h3>
-      <p class="intro">Ajuste doucement les proportions du visage. Les changements sont visibles immédiatement.</p>
-      <label class="reglage" for="visage-largeur">Largeur du visage <output id="val-visage-largeur">100%</output></label>
-      <input class="curseur-visage" id="visage-largeur" type="range" min="90" max="110" step="1" value="100">
-      <label class="reglage" for="visage-hauteur">Hauteur du visage <output id="val-visage-hauteur">100%</output></label>
-      <input class="curseur-visage" id="visage-hauteur" type="range" min="90" max="110" step="1" value="100">
-    </section>
-    <section class="groupe" id="groupe-details-visage">
-      <h3>Yeux et sourcils</h3>
-      <label class="reglage" for="visage-yeux-taille">Taille des yeux <output id="val-visage-yeux-taille">100%</output></label>
-      <input class="curseur-visage" id="visage-yeux-taille" type="range" min="90" max="110" step="1" value="100">
-      <label class="reglage" for="visage-yeux-ecart">Écartement des yeux <output id="val-visage-yeux-ecart">100%</output></label>
-      <input class="curseur-visage" id="visage-yeux-ecart" type="range" min="90" max="110" step="1" value="100">
-      <label class="reglage" for="visage-sourcils">Épaisseur des sourcils <output id="val-visage-sourcils">100%</output></label>
-      <input class="curseur-visage" id="visage-sourcils" type="range" min="90" max="110" step="1" value="100">
-    </section>
-    <section class="groupe" id="groupe-nez-bouche">
-      <h3>Nez et bouche</h3>
-      <label class="reglage" for="visage-nez">Taille du nez <output id="val-visage-nez">100%</output></label>
-      <input class="curseur-visage" id="visage-nez" type="range" min="90" max="110" step="1" value="100">
-      <label class="reglage" for="visage-bouche">Largeur de la bouche <output id="val-visage-bouche">100%</output></label>
-      <input class="curseur-visage" id="visage-bouche" type="range" min="90" max="110" step="1" value="100">
-    </section>
-    <section class="groupe">
-      <h3>Cheveux</h3>
-      <div class="choix" id="choix-coiffure">
-        <button type="button" class="choix-btn" data-value="court" aria-pressed="false">Courts</button>
-        <button type="button" class="choix-btn" data-value="mi-long" aria-pressed="false">Mi-longs</button>
-        <button type="button" class="choix-btn" data-value="long" aria-pressed="false">Longs</button>
-      </div>
-      <div class="choix" id="choix-cheveux" style="margin-top:9px">
-        <button type="button" class="pastille" style="--swatch:#17120f" data-value="#17120f" aria-label="Cheveux noir ébène" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#241912" data-value="#241912" aria-label="Cheveux noirs" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#4a2b1c" data-value="#4a2b1c" aria-label="Cheveux bruns" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#8a542b" data-value="#8a542b" aria-label="Cheveux châtains" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#d3ad63" data-value="#d3ad63" aria-label="Cheveux blonds" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#ead6a1" data-value="#ead6a1" aria-label="Cheveux blond clair" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#a9a9a9" data-value="#a9a9a9" aria-label="Cheveux gris" aria-pressed="false">.</button>
-        <button type="button" class="pastille" style="--swatch:#9b493c" data-value="#9b493c" aria-label="Cheveux roux" aria-pressed="false">.</button>
-      </div>
-    </section>
-    <section class="groupe" id="groupe-barbe">
-      <h3>Pilosité du visage</h3>
-      <div class="choix" id="choix-barbe">
-        <button type="button" class="choix-btn" data-value="aucune" aria-pressed="false">Rasé</button>
-        <button type="button" class="choix-btn" data-value="moustache" aria-pressed="false">Moustache</button>
-        <button type="button" class="choix-btn" data-value="courte" aria-pressed="false">Barbe courte</button>
-        <button type="button" class="choix-btn" data-value="complete" aria-pressed="false">Barbe complète</button>
-      </div>
-    </section>
-    <div class="actions"><button type="button" id="creer-annuler">Retour sans modifier</button><button type="button" id="creer-valider">Valider mon apparence</button></div>
-    <p class="intro" id="createur-message" aria-live="polite">Tes choix seront sauvegardés sur cet appareil.</p>
-  </div>
-</div>
 <div id="jeu" hidden>
   <div id="flash"></div>
-  <div id="fondu-yeux" aria-hidden="true"></div>
   <p id="info"></p>
   <button id="retour">Retour</button>
-  <button id="personnage" type="button">Personnage</button>
-  <div id="tube-options" hidden><p>Ton personnage est prêt.</p><button id="tube-modifier" type="button">Modifier mon personnage</button><button id="tube-sortir" type="button">Sortir du tube</button></div>
   <div id="stick"><div id="boule"></div></div>
   <button id="agir" hidden>Interagir</button>
   <button id="essai">Perso : homme</button>
@@ -253,28 +155,25 @@ h1{font-size:min(5rem,13vw,10vh)}
   const status=(msg)=>{ const el=$('inv-copier'); if(el) el.textContent=msg; };
   function connect(){ if(!socket) socket=io(); return socket; }
   function lienSalon(code){ return location.origin+location.pathname+'?room='+encodeURIComponent(code); }
-  function avatar(id,genre='homme',apparence={}){
+  function avatar(id,genre='homme'){
     if(!scene||!window.FDPerso)return null;
     const old=remotePlayers.get(id);
-    const cleApp=JSON.stringify(apparence||{});
-    if(old && old.userData.fdGenre===genre && old.userData.fdAppearanceKey===cleApp)return old;
+    if(old && old.userData.fdGenre===genre)return old;
     if(old)scene.remove(old);
-    const g=FDPerso.creer({genre,...(apparence||{})});
-    g.userData.fdGenre=genre;g.userData.fdAppearanceKey=cleApp;
+    const g=FDPerso.creer({genre});
+    g.userData.fdGenre=genre;
     g.userData.fdTarget=new THREE.Vector3();
     g.userData.fdTargetRotation=0;
     g.userData.fdHasState=false;
-    g.traverse(m=>m.userData.passe=true);scene.add(g);
-    if(window.__fdSetNameTag)window.__fdSetNameTag(g,'Joueur');
-    remotePlayers.set(id,g);return g;
+    g.traverse(m=>m.userData.passe=true);scene.add(g);window.__fdSetNameTag(g,'Joueur');remotePlayers.set(id,g);return g;
   }
   function removeAvatar(id){const g=remotePlayers.get(id);if(g&&scene)scene.remove(g);remotePlayers.delete(id);}
   function installHandlers(){
     if(socket.fdPret)return;socket.fdPret=true;
     socket.on('player:state',({id,state})=>{
       if(!state)return;
-      const g=avatar(id,state.genre||'homme',state.apparence||{});if(!g)return;
-      if(window.__fdSetNameTag)window.__fdSetNameTag(g,state.pseudo||'Joueur');
+      const g=avatar(id,state.genre||'homme');if(!g)return;
+      window.__fdSetNameTag(g,state.pseudo||'Joueur');
       g.visible=state.salle===salle;
       if(!g.visible)return;
       g.userData.fdTarget.set(state.x||0,state.y||0,state.z||0);
@@ -283,8 +182,6 @@ h1{font-size:min(5rem,13vw,10vh)}
       const legs=g.userData.jambes||[],arms=g.userData.bras||[];
       legs.forEach((part,i)=>{part.rotation.x=(state.legs&&state.legs[i])||0;});
       arms.forEach((part,i)=>{part.rotation.x=(state.arms&&state.arms[i])||0;});
-      if(window.FDPerso?.plier)FDPerso.plier(g);
-      if(g.userData.paupieres)g.userData.paupieres.forEach(p=>p.scale.y=Math.max(.001,Math.min(1,state.eyes||0))); 
     });
     socket.on('player:joined',({id})=>avatar(id));
     socket.on('player:left',({id})=>removeAvatar(id));
@@ -343,12 +240,10 @@ h1{font-size:min(5rem,13vw,10vh)}
       socket.emit('player:state',{
         x:perso.position.x,y:perso.position.y,z:perso.position.z,
         rotation:perso.rotation.y,salle,
-        genre:window.__fdGenre||window.__fdProfile?.genre||'homme',
-        apparence:window.__fdAppearance||{},
+        genre:window.__fdGenre||'homme',
         pseudo:window.__fdProfile?.pseudo||'Joueur',
-        profileId:window.__fdProfile?.id||null,
         legs:pose.legs||[0,0],arms:pose.arms||[0,0],
-        cinematic:!!pose.cinematic,walking:!!pose.walking,eyes:pose.eyes??0
+        cinematic:!!pose.cinematic,walking:!!pose.walking
       });
     },
     nameTags(fn){remotePlayers.forEach(fn);},
@@ -359,6 +254,7 @@ h1{font-size:min(5rem,13vw,10vh)}
         else g.position.lerp(g.userData.fdTarget,.38);
         let d=g.userData.fdTargetRotation-g.rotation.y;
         d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*.38;
+        FDPerso.plier(g);
       });
     },
     leave(){if(socket&&roomCode)socket.emit('room:leave');roomCode=null;isHost=false;remotePlayers.forEach(g=>scene&&scene.remove(g));remotePlayers.clear();}
@@ -368,169 +264,6 @@ h1{font-size:min(5rem,13vw,10vh)}
 <script>
 const a=document.getElementById('accueil'),j=document.getElementById('jeu');
 const p=document.getElementById('plein'),r=document.documentElement;
-const PROFILE_KEY='free-dungeon.identity.v1';
-const identityBox=document.getElementById('identite');
-let profile=null,pendingStart=false;
-try{profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch(e){}
-if(!profile||!profile.pseudo||!['homme','femme'].includes(profile.genre)){
-  profile=null;identityBox.hidden=false;
-}else{
-  window.__fdProfile=profile;window.__fdGenre=profile.genre;
-}
-const profileBadge=document.getElementById('profil-badge');
-const profilePseudo=document.getElementById('profil-pseudo');
-function afficherBadgeProfil(){
-  if(profile&&profile.pseudo){profilePseudo.textContent=profile.pseudo;profileBadge.hidden=false;}
-  else profileBadge.hidden=true;
-}
-afficherBadgeProfil();
-const createur=document.getElementById('createur');
-const tubeOptions=document.getElementById('tube-options');
-const personnageBtn=document.getElementById('personnage');
-const visageDefaut={largeur:100,hauteur:100,yeuxTaille:100,yeuxEcart:100,sourcils:100,nez:100,bouche:100};
-const apparenceDefaut={peau:'#f0c29a',yeux:{couleur:'#4b83a6'},cheveux:{style:'court',couleur:'#4a2b1c'},barbe:'aucune',visage:{...visageDefaut}};
-let apparence={...apparenceDefaut},createurMode='edition';
-function styleAutorise(style,genre){return genre==='femme'?style!=='court':style!=='long'}
-function styleParDefaut(genre){return genre==='femme'?'long':'court'}
-function normaliserStyle(style,genre){return ['court','mi-long','long'].includes(style)&&styleAutorise(style,genre)?style:styleParDefaut(genre)}
-function chargerApparence(){
-  const sauvegardee=profile?.apparence||{};
-  apparence={
-    peau:sauvegardee.peau||apparenceDefaut.peau,
-    yeux:{couleur:sauvegardee.yeux?.couleur||apparenceDefaut.yeux.couleur},
-    cheveux:{style:normaliserStyle(sauvegardee.cheveux?.style||styleParDefaut(profile?.genre),profile?.genre),couleur:sauvegardee.cheveux?.couleur||apparenceDefaut.cheveux.couleur},
-    barbe:profile?.genre==='homme'&&['aucune','moustache','courte','complete'].includes(sauvegardee.barbe)?sauvegardee.barbe:'aucune',
-    visage:{...visageDefaut,...(sauvegardee.visage||{})}
-  };
-  window.__fdAppearance=apparence;
-  synchroniserCurseursVisage();
-}
-function synchroniserCurseursVisage(){
-  const champs={largeur:'largeur',hauteur:'hauteur',yeuxTaille:'yeux-taille',yeuxEcart:'yeux-ecart',sourcils:'sourcils',nez:'nez',bouche:'bouche'};
-  Object.entries(champs).forEach(([cle,id])=>{const el=document.getElementById('visage-'+id),out=document.getElementById('val-visage-'+id);if(el){el.value=apparence.visage?.[cle]??100;if(out)out.value=el.value+'%';}});
-}
-chargerApparence();
-function marquerChoix(){
-  document.querySelectorAll('#createur [data-value]').forEach(b=>{
-    const zone=b.parentElement.id,val=b.dataset.value;
-    const actif=zone==='choix-peau'?val===apparence.peau:zone==='choix-yeux'?val===apparence.yeux.couleur:zone==='choix-cheveux'?val===apparence.cheveux.couleur:zone==='choix-coiffure'?val===apparence.cheveux.style:zone==='choix-barbe'?val===apparence.barbe:false;
-    b.setAttribute('aria-pressed',String(actif));
-  });
-  document.querySelectorAll('#choix-coiffure [data-value]').forEach(b=>{
-    const autorise=styleAutorise(b.dataset.value,profile?.genre||'homme');
-    b.hidden=!autorise;
-    b.disabled=!autorise;
-  });
-  document.getElementById('groupe-barbe').hidden=profile?.genre!=='homme';
-}
-function appliquerApparenceLocale(){
-  window.__fdAppearance=apparence;
-  if(perso&&window.FDPerso?.appliquer)FDPerso.appliquer(perso,apparence);
-}
-function afficherCreateur(mode='edition'){
-  if(!profile)return;
-  createurMode=mode;
-  chargerApparence();marquerChoix();
-  tubeOptions.hidden=true;
-  createur.hidden=false;
-  personnageBtn.hidden=true;
-  document.getElementById('createur-message').textContent='Tes choix seront sauvegardés sur cet appareil.';
-}
-function choisirApparence(e){
-  const b=e.target.closest('button[data-value]');if(!b||b.disabled)return;
-  const zone=b.parentElement.id,val=b.dataset.value;
-  if(zone==='choix-peau')apparence.peau=val;
-  else if(zone==='choix-yeux')apparence.yeux.couleur=val;
-  else if(zone==='choix-cheveux')apparence.cheveux.couleur=val;
-  else if(zone==='choix-coiffure'&&styleAutorise(val,profile?.genre))apparence.cheveux.style=val;
-  else if(zone==='choix-barbe'&&profile?.genre==='homme')apparence.barbe=val;
-  marquerChoix();appliquerApparenceLocale();
-}
-['choix-peau','choix-yeux','choix-coiffure','choix-cheveux','choix-barbe'].forEach(id=>document.getElementById(id).addEventListener('click',choisirApparence));
-const champsVisage={
-  'visage-largeur':'largeur','visage-hauteur':'hauteur','visage-yeux-taille':'yeuxTaille',
-  'visage-yeux-ecart':'yeuxEcart','visage-sourcils':'sourcils','visage-nez':'nez','visage-bouche':'bouche'
-};
-Object.entries(champsVisage).forEach(([id,cle])=>{
-  const curseur=document.getElementById(id),sortie=document.getElementById('val-'+id);
-  curseur.addEventListener('input',()=>{
-    apparence.visage[cle]=Number(curseur.value);
-    if(sortie)sortie.value=curseur.value+'%';
-    appliquerApparenceLocale();
-  });
-});
-document.getElementById('creer-annuler').addEventListener('click',()=>{
-  createur.hidden=true;
-  if(cine&&cine.fini&&!cine.sortie){tubeOptions.hidden=false;personnageBtn.hidden=true;}
-  else personnageBtn.hidden=false;
-  chargerApparence();marquerChoix();appliquerApparenceLocale();
-});
-document.getElementById('creer-valider').addEventListener('click',()=>{
-  if(!profile)return;
-  apparence.cheveux.style=normaliserStyle(apparence.cheveux.style,profile.genre);
-  if(profile.genre!=='homme')apparence.barbe='aucune';
-  profile.apparence=JSON.parse(JSON.stringify(apparence));
-  try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}
-  catch(e){document.getElementById('createur-message').textContent='Impossible de sauvegarder. Vérifie le stockage du navigateur.';return;}
-  window.__fdProfile=profile;window.__fdAppearance=profile.apparence;
-  appliquerApparenceLocale();createur.hidden=true;
-  if(createurMode==='initial'&&cine&&cine.fini&&!cine.sortie){sortirTube();}
-  else if(cine&&cine.fini&&!cine.sortie){tubeOptions.hidden=false;personnageBtn.hidden=true;}
-  else personnageBtn.hidden=false;
-});
-personnageBtn.addEventListener('click',()=>afficherCreateur('edition'));
-document.getElementById('tube-modifier').addEventListener('click',()=>afficherCreateur('edition'));
-document.getElementById('tube-sortir').addEventListener('click',()=>{tubeOptions.hidden=true;sortirTube()});
-const ADMIN_KEY='free-dungeon.admin.local.v1';
-const ADMIN_PIN='2007';
-const essai=document.getElementById('essai');
-function etatAdmin(){essai.hidden=localStorage.getItem(ADMIN_KEY)!=='1';}
-try{etatAdmin()}catch(e){essai.hidden=true;}
-// Sur mobile, un simple toucher ouvre le verrou admin : pas de geste long fragile.
-profileBadge.addEventListener('click',()=>{
-  const code=prompt('Accès administrateur');
-  if(code===null)return;
-  if(code===ADMIN_PIN){
-    try{localStorage.setItem(ADMIN_KEY,'1');etatAdmin();alert('Mode test activé sur cet appareil.');}
-    catch(e){alert('Stockage indisponible sur cet appareil.');}
-  }else alert('Code incorrect.');
-});
-profileBadge.addEventListener('contextmenu',e=>e.preventDefault());
-document.getElementById('identite-form').addEventListener('submit',e=>{
-  e.preventDefault();
-  const pseudo=document.getElementById('identite-pseudo').value.trim().replace(/\\s+/g,' ');
-  const genre=document.getElementById('identite-genre').value;
-  if(pseudo.length<2||!['homme','femme'].includes(genre))return;
-  profile={id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'fd-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),pseudo,genre,version:1};
-  try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}
-  catch(err){alert('Le navigateur ne permet pas de sauvegarder ton identité. Vérifie ses paramètres de stockage.');return;}
-  window.__fdProfile=profile;window.__fdGenre=genre;chargerApparence();afficherBadgeProfil();identityBox.hidden=true;
-  if(pendingStart){pendingStart=false;demarrerJeu();}
-});
-window.__fdSetNameTag=(group,name)=>{
-  if(!group||!window.THREE)return;
-  let tag=group.userData.fdNameTag;
-  if(!tag){
-    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
-    const ctx=canvas.getContext('2d');
-    const texture=new THREE.CanvasTexture(canvas);texture.minFilter=THREE.LinearFilter;
-    tag=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
-    tag.position.set(0,2.05,0);tag.scale.set(1.1,.275,1);tag.renderOrder=10;
-    group.add(tag);group.userData.fdNameTag=tag;group.userData.fdNameCanvas=canvas;
-  }
-  const canvas=group.userData.fdNameCanvas,ctx=canvas.getContext('2d');
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle='rgba(12,16,28,.78)';
-  const round=(x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fill()};
-  round(12,14,488,100,24);
-  ctx.font='bold 54px Alegreya, Georgia, serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillStyle='#fff4d8';ctx.shadowColor='#000';ctx.shadowBlur=5;
-  let label=String(name||'Joueur').slice(0,18);
-  while(ctx.measureText(label).width>440&&label.length>2)label=label.slice(0,-1);
-  ctx.fillText(label,256,66);
-  group.userData.fdNameTag.material.map.needsUpdate=true;
-};
-
 const refus=()=>{p.textContent='Plein écran indisponible ici'};
 p.onclick=()=>{
   if(document.fullscreenElement){document.exitFullscreen();return}
@@ -539,7 +272,7 @@ p.onclick=()=>{
 };
 document.addEventListener('fullscreenchange',()=>{p.textContent=document.fullscreenElement?'Quitter':'Plein écran'});
 const info=document.getElementById('info'),stick=document.getElementById('stick'),boule=document.getElementById('boule');
-let rendu,scene,cam,perso,jambes,anim,avant=0,sx=0,sy=0,angle=0,regard=-.75,dist=5,fps=false,murs=[],piliers=[],vortex,flammes=[],salle=0,passage=false,pnj;
+let rendu,scene,cam,perso,jambes,anim,avant=0,sx=0,sy=0,angle=0,regard=-.75,dist=5,distVue=5,fps=false,murs=[],piliers=[],vortex,flammes=[],salle=0,passage=false,pnj;
 const zones=[{cx:0,hw:5.1,hd:7.1}],tubes=[[198.6,-4.6],[202.8,-4.6],[198.6,4.6],[202.8,4.6]],colonnes=[],
   noirFond=new THREE.Color(0x000000),ciel=new THREE.Color(0x9fd0f5);
 let hemi,petits,grands,commun,portes,toit,arrivee,ouverte=false,parle=false,cible=null,tp=-1e9,eloigne=true,portail,plafond,bulles=[],solides;
@@ -560,47 +293,37 @@ const agir=document.getElementById('agir');
 // bouton Interagir : ajouter ici chaque nouvel objet (position, portée, texte, action)
 const objets=[
   {x:200.5,z:-1.8,r:2,nom:()=>'Parler',faire:()=>{parle=true}},
-  {x:205,z:0,r:2.6,nom:()=>ouverte?'Fermer':'Ouvrir',faire:()=>{const q=perso.position;if(!ouverte||!(q.x>204.4&&q.x<207.2&&Math.abs(q.z)<2.1))ouverte=!ouverte}}
+  {x:205,z:0,r:2.6,nom:()=>ouverte?'Fermer':'Ouvrir',faire:()=>{const q=perso.position;if(!ouverte||!(q.x>204.8&&q.x<207.2&&Math.abs(q.z)<2.1))ouverte=!ouverte}}
 ];
 // cinématique des tubes : monter l'échelle puis plonger
 let cine=null;
-const fonduYeux=document.getElementById('fondu-yeux');
-function surPlongeon(){info.textContent='';agir.hidden=true;if(!profile?.apparence){afficherCreateur('initial')}else{tubeOptions.hidden=false;personnageBtn.hidden=true}}
+function surPlongeon(){info.textContent='Création du personnage : bientôt disponible.'} // à brancher sur l'interface de création
 tubes.forEach(([x,z])=>objets.push({x,z:z-Math.sign(z)*1.9,r:1.1,nom:()=>'Monter',faire:()=>{
   cine={x,z,s:Math.sign(z),t:0,depart:perso.position.clone(),fini:false};
-  fonduYeux.style.opacity='0';
   cible=null;parle=false;touches.clear();lacher();agir.hidden=true;info.textContent='';
 }}));
 function sortirTube(){cine.sortie=true;cine.t=0}
 function animerCine(t,dt){
   cine.t+=dt;
+  vitesse=ampleur=0;perso.userData.course=0;
   const {x,z,s,depart}=cine,q=perso.position,T=cine.t;
   const part=(debut,duree)=>Math.max(0,Math.min(1,(T-debut)/duree));
   const pied=s*2.9,face=s>0?0:Math.PI;
-  let bras=0,jambe=0,yeuxFermes=0;
-  const paupieres=perso.userData.paupieres||[];
-  // Le fondu noir suit exactement la fermeture des paupières : 50 % de fermeture = 50 % de noir.
-  const appliquerYeux=v=>{yeuxFermes=Math.max(0,Math.min(1,v));paupieres.forEach(p=>p.scale.y=Math.max(.001,yeuxFermes));fonduYeux.style.opacity=String(yeuxFermes);};
-  if(cine.sortie){ // ouvre les yeux dans le tube, puis reprend la cinématique originale de sortie
-    if(T<2.2){ // le personnage reste parfaitement installé pendant toute l'ouverture des yeux
-      appliquerYeux(1-part(0,2.2));
-      q.set(x,.9,z);perso.rotation.y=face+Math.PI;
-      bras=-.3;jambe=0;
-    }else if(T<3.2){ // seulement après l'ouverture complète, il rejoint le haut de l'échelle
-      appliquerYeux(0);
-      const k=part(2.2,1),doux=k*k*(3-2*k);
-      q.set(x,.9+2.8*doux,z+(pied-z)*k);
+  let bras=0,jambe=0;
+  if(cine.sortie){ // même chemin à l'envers
+    if(T<1.4){ // remonte dans le liquide
+      const k=part(0,1.4);q.set(x,.9+2.8*k*k*(3-2*k),z);perso.rotation.y=face+Math.PI;
+      bras=-2.8*k;jambe=Math.sin(T*10)*.4;
+    }else if(T<2.4){ // revient sur l'échelle en se retournant
+      const k=part(1.4,1);q.set(x,3.7+Math.sin(k*Math.PI)*.55,z+(pied-z)*k);
       perso.rotation.y=face+Math.PI*(1-k);bras=-2.8;jambe=-.7*Math.sin(k*Math.PI);
-    }else if(T<5.7){ // descend
-      appliquerYeux(0);
-      q.set(x,3.7*(1-part(3.2,2.5)),pied);perso.rotation.y=face;
+    }else if(T<4.9){ // descend
+      q.set(x,3.7*(1-part(2.4,2.5)),pied);perso.rotation.y=face;
       jambe=Math.sin(T*9)*.6;bras=-2.5+Math.sin(T*9)*.4;
-    }else if(T<6.3){ // se tourne
-      appliquerYeux(0);
-      q.set(x,0,pied);perso.rotation.y=face+Math.PI*part(5.7,.6);
+    }else if(T<5.5){ // se tourne
+      q.set(x,0,pied);perso.rotation.y=face+Math.PI*part(4.9,.6);
     }else{ // s'éloigne un peu
-      appliquerYeux(0);
-      q.set(x,0,pied-s*1.7*part(6.3,1.3));perso.rotation.y=face+Math.PI;
+      q.set(x,0,pied-s*1.7*part(5.5,1.3));perso.rotation.y=face+Math.PI;
       jambe=Math.sin(T*12)*.6;bras=-jambe;
     }
   }else if(T<.8){ // va au pied de l'échelle
@@ -614,17 +337,14 @@ function animerCine(t,dt){
     bras=-2.8;jambe=-.7*Math.sin(k*Math.PI);
   }else{ // s'enfonce puis flotte face à la caméra
     const k=part(4.3,1.6),doux=1-(1-k)*(1-k);
-    // Les yeux se ferment doucement une fois le personnage installé dans le liquide.
-    // Le personnage est d'abord entièrement installé, puis ferme lentement les yeux.
-    appliquerYeux(part(5.9,2.2));
     q.set(x,3.7-2.8*doux+(k<1?0:Math.sin(t/600)*.08),z);
     perso.rotation.y=face+Math.PI*part(4.8,1);
     bras=-2.8*(1-k)-.3*k;jambe=Math.sin(t/500)*.15;
-    if(k>=1&&T>=8.1&&!cine.fini){cine.fini=true;surPlongeon()}
+    if(k>=1&&!cine.fini){cine.fini=true;surPlongeon()}
   }
   jambes[0].rotation.x=jambe;jambes[1].rotation.x=-jambe;
   perso.userData.bras.forEach((b,i)=>b.rotation.x=bras<-1?bras:i?-bras:bras);
-  if(window.FDPerso?.plier)FDPerso.plier(perso);
+  FDPerso.plier(perso);
   perso.visible=true;
   // caméra sous le lustre, au milieu de la pièce, tournée vers le tube choisi
   if(cam.fov!==72){cam.fov=72;cam.updateProjectionMatrix()}
@@ -636,9 +356,9 @@ function animerCine(t,dt){
   bulles.forEach(b=>b.position.y=.25+(b.userData.depart+t*.00025)%3.2);
   flammes.forEach((m,n)=>{m.scale.y=1+Math.sin(t/90+n*2)*.18+Math.sin(t/47+n)*.1;m.rotation.y=t/400+n});
   // fin de la sortie : le joueur reprend le contrôle
-  if(cine.sortie&&T>=7.6){angle=s>0?0:Math.PI;regard=-.55;fonduYeux.style.opacity='0';tubeOptions.hidden=true;personnageBtn.hidden=false;cine=null}
+  if(cine.sortie&&T>=6.8){angle=s>0?0:Math.PI;regard=-.55;cine=null}
   if(window.__fdNet){
-    if(t-(window.__fdLastSync||0)>100){window.__fdLastSync=t;window.__fdNet.send(t,{legs:[jambe,-jambe],arms:perso.userData.bras.map(b=>b.rotation.x),eyes:yeuxFermes,cinematic:true});}
+    if(t-(window.__fdLastSync||0)>100){window.__fdLastSync=t;window.__fdNet.send(t,{legs:[jambe,-jambe],arms:perso.userData.bras.map(b=>b.rotation.x),cinematic:true});}
     window.__fdNet.updateRemote();
   }
   rendu.render(scene,cam);
@@ -651,9 +371,11 @@ addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat)interagir()});
 const flash=document.getElementById('flash');
 function zoomer(f){
   if(fps){
-    if(f>1){fps=false;dist=2.5;regard=-.5}
-  }else if(dist*f<2.5){fps=true;regard=0}
-  else dist=Math.min(8.5,dist*f);
+    if(f>1){fps=false;dist=1.1}
+  }else{
+    if(f<1&&dist<3.5)regard*=f;
+    if(dist*f<1.1)fps=true;else dist=Math.min(8.5,dist*f);
+  }
 }
 const touches=new Set();
 
@@ -661,252 +383,174 @@ function bloc(l,h,pr,c,x,y,z,parent=scene){
   const m=new THREE.Mesh(new THREE.BoxGeometry(l,h,pr),new THREE.MeshLambertMaterial({color:c}));
   m.position.set(x,y,z);parent.add(m);return m;
 }
-// Module personnage hybride : géométrie low poly de Claude + apparence et animations conservées.
+// module personnage (ChatGPT, adapté) : window.FDPerso = { defaut, creer(apparence) }
 (function(g){
   const T=g.THREE;
-  const visageDefaut={largeur:100,hauteur:100,yeuxTaille:100,yeuxEcart:100,sourcils:100,nez:100,bouche:100};
-  const defaut={v:2,genre:'homme',race:'humain',animal:null,peau:'#e6a878',
-    yeux:{couleur:'#33231a'},cheveux:{style:null,couleur:'#4a2b1c'},
-    tenue:{haut:'#c4a273',bas:'#543826',accent:'#66452e'},barbe:'aucune',visage:{...visageDefaut}};
-  const fusion=(a,b)=>{
-    const o=JSON.parse(JSON.stringify(a));
-    for(const k in b||{})o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?fusion(o[k]||{},b[k]):b[k];
-    return o;
-  };
+  const defaut={v:1,genre:'homme',race:'humain',animal:null,peau:'#e6a878',yeux:{couleur:'#33231a'},
+    cheveux:{style:null,couleur:'#4a2b1c'},tenue:{haut:null,bas:'#33384f',accent:'#9b6b3c'}};
+  const fusion=(a,b)=>{const o=JSON.parse(JSON.stringify(a));for(const k in b||{})o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?fusion(o[k]||{},b[k]):b[k];return o};
   const groupe=(p,nom,x=0,y=0,z=0)=>{const q=new T.Group();q.name=nom;q.position.set(x,y,z);p.add(q);return q};
+  const boite=(p,l,h,d,c,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(l,h,d),new T.MeshLambertMaterial({color:c}));m.position.set(x,y,z);p.add(m);return m};
   function creerModele(apparence){
     const a=fusion(defaut,apparence),f=a.genre==='femme',peau=a.peau;
-    const haut=a.tenue.haut||'#c4a273',bas=a.tenue.bas||'#543826',cuir=a.tenue.accent||'#66452e';
-    const fonce='#40291b',c=a.cheveux.couleur||'#4a2b1c';
+    const haut=a.tenue.haut||(f?'#c9b99d':'#c4a273'),bas='#543826',cuir='#66452e',fonce='#40291b',c=a.cheveux.couleur;
     const root=new T.Group();root.userData.apparence=a;
     const mat=col=>new T.MeshPhongMaterial({color:col,flatShading:true,shininess:0,specular:0,side:T.DoubleSide});
-    const forme=(p,geo,col,x=0,y=0,z=0,part=null)=>{
-      const m=new T.Mesh(geo,mat(col));m.position.set(x,y,z);if(part)m.userData.fdPart=part;p.add(m);return m;
-    };
-    const bloc3=(p,l,h,d,col,x,y,z,rz=0,part=null)=>{
-      const m=forme(p,new T.BoxGeometry(l,h,d),col,x,y,z,part);m.rotation.z=rz;return m;
-    };
-    const tronc=(p,rh,rb,h,col,y,prof=1,ouvert=false,part=null)=>{
-      const m=forme(p,new T.CylinderGeometry(rh,rb,h,8,1,ouvert,Math.PI/8),col,0,y,0,part);m.scale.z=prof;return m;
-    };
-    const roc=(p,r,col,x,y,z,sx=1,sy=1,sz=1,part=null)=>{
-      const m=forme(p,new T.IcosahedronGeometry(r,0),col,x,y,z,part);m.scale.set(sx,sy,sz);return m;
-    };
-
-    // Corps facetté : même gabarit pour les deux genres, avec des volumes légèrement différenciés.
-    const corps=groupe(root,'corps'),ep=f?.165:.195,taille=f?.12:.145;
+    const forme=(p,geo,col,x=0,y=0,z=0)=>{const m=new T.Mesh(geo,mat(col));m.position.set(x,y,z);p.add(m);return m};
+    const bloc3=(p,l,h,d,col,x,y,z,rz=0)=>{const m=forme(p,new T.BoxGeometry(l,h,d),col,x,y,z);m.rotation.z=rz;return m};
+    // tronc à 8 pans, face plate devant
+    const tronc=(p,rh,rb,h,col,y,prof=1,ouvert=false)=>{const m=forme(p,new T.CylinderGeometry(rh,rb,h,8,1,ouvert,Math.PI/8),col,0,y);m.scale.z=prof;return m};
+    const roc=(p,r,col,x,y,z,sx=1,sy=1,sz=1)=>{const m=forme(p,new T.IcosahedronGeometry(r,0),col,x,y,z);m.scale.set(sx,sy,sz);return m};
+    // buste, encolure lacée, ceinture, bas de tunique dentelé
+    const corps=groupe(root,'corps'),ep=f?.176:.195,taille=f?.115:.145;
     tronc(corps,taille+.01,taille+.02,.13,bas,.72,.7);
-    tronc(corps,ep,taille,.32,haut,1.02,.66);
+    // relief de la poitrine (femme), en coordonnées du torse
+    const galbe=(x,y)=>{if(!f)return 0;const g=cx=>Math.exp(-((x-cx)**2)/(2*.045*.045)-((y-1.1)**2)/(2*.045*.045));return (g(-.066)+g(.066))*.04};
+    if(f){// torse sculpté dans la géométrie
+      const gt=new T.CylinderGeometry(ep,taille,.32,24,8),pos=gt.attributes.position;
+      for(let i=0;i<pos.count;i++){const z=pos.getZ(i);if(z>.025)pos.setZ(i,z+galbe(pos.getX(i),pos.getY(i)+1.02))}
+      gt.computeVertexNormals();forme(corps,gt,haut,0,1.02,0).scale.z=.66;
+    }else tronc(corps,ep,taille,.32,haut,1.02,.66);
     tronc(corps,.08,ep,.06,haut,1.21,.66);
     tronc(corps,.05,.058,.12,peau,1.26);
-    // Col en V et lacets sur la tunique.
-    const devant=y=>(y<=1.18?taille+(ep-taille)*(y-.86)/.32:ep+(.08-ep)*(y-1.18)/.06)*.61+.003;
-    const pt=(x,y)=>new T.Vector3(x,y,devant(y));
-    const colGeo=new T.BufferGeometry().setFromPoints([
-      pt(-.036,1.22),pt(-.048,1.18),pt(.036,1.22),
-      pt(.036,1.22),pt(-.048,1.18),pt(.048,1.18),
-      pt(-.048,1.18),pt(0,1.09),pt(.048,1.18)
-    ]);
-    colGeo.computeVertexNormals();forme(corps,colGeo,peau);
-    [-.7,.7].forEach(r=>bloc3(corps,.055,.012,.008,fonce,0,1.12,devant(1.12)+.006,r));
+    // encolure posée sur les facettes du buste
+    const devant=(y,x=0)=>y<=1.18?(taille+(ep-taille)*(y-.86)/.32)*(f?.66:.61)+galbe(x,y)*.66+.004:(ep+(.08-ep)*(y-1.18)/.06)*.61+(f?.008:.003);
+    const pt=(x,y)=>new T.Vector3(x,y,devant(y,x));
+    const g1=pt(-.036,1.22),d1=pt(.036,1.22),g2=pt(-.048,1.18),d2=pt(.048,1.18),bout=pt(0,f?1.168:1.09);
+    const col=new T.BufferGeometry().setFromPoints([g1,g2,d1, d1,g2,d2, g2,bout,d2]);col.computeVertexNormals();
+    forme(corps,col,peau);
+    [-.7,.7].forEach(r=>bloc3(corps,.055,.012,.008,fonce,0,f?1.178:1.12,devant(f?1.178:1.12)+.006,r));
     tronc(corps,taille+.018,taille+.018,.07,fonce,.86,.72);
-    // Bas de tunique irrégulier, facetté.
-    const h=f?.27:.21,geo=new T.CylinderGeometry(taille+.008,f?.23:.19,h,8,1,true),v=geo.attributes.position;
+    if(f)bloc3(corps,.045,.16,.02,fonce,.07,.76,taille*.75+.03,.15);
+    const h=f?.37:.21,geo=new T.CylinderGeometry(taille+.008,f?.265:.19,h,16,1,true),v=geo.attributes.position;
     for(let i=0;i<v.count;i++)if(v.getY(i)<0&&i%2)v.setY(i,v.getY(i)-.045);
-    forme(corps,geo,haut,0,.84-h/2,0);
-    // Petite pièce rapiécée et ceinture pauvre.
-    bloc3(corps,.075,.09,.012,cuir,-.095,.77,.09,-.12);
-    bloc3(corps,.12,.045,.025,fonce,0,.86,.105);
-    bloc3(corps,.055,.052,.025,cuir,0,.86,.122);
-    // Coutures et petite pièce rapiécée : détails simples, peu coûteux à afficher.
-    bloc3(corps,.055,.055,.014,'#8b6846',.105,.91,.086,.16);
-    [-.025,.025].forEach(x=>bloc3(corps,.008,.045,.006,'#8a6c4d',x,.995,.103));
-    // Tête facettée : volumes polygonaux doux, visage lisible à distance de jeu.
+    forme(corps,geo,haut,0,.84-h/2,0).scale.z=.74;
+    // grosse tête à facettes : crâne droit et mâchoire resserrée
     const tete=groupe(root,'tete',0,1.45,0);
-    const crane=forme(tete,new T.IcosahedronGeometry(.18,0),peau,0,.055,0,'peau');
-    crane.scale.set(.96,1.02,.82);
-    const machoire=forme(tete,new T.IcosahedronGeometry(.135,0),peau,0,-.085,.018,'peau');
-    machoire.scale.set(1.02,.78,.78);
-    // Joues discrètes pour éviter l'effet de tête cylindrique.
-    [-1,1].forEach(side=>roc(tete,.052,peau,side*.112,-.035,.075,.82,.9,.72,'peau'));
-    const yeux=groupe(tete,'yeux'),yeuxMeshes=[];
-    const blancYeux=new T.MeshPhongMaterial({color:0xf2e9dc,flatShading:true,shininess:0});
-    const pupilleMat=new T.MeshPhongMaterial({color:a.yeux.couleur,flatShading:true,shininess:0});
-    [-.065,.065].forEach(x=>{
-      const blanc=forme(yeux,new T.IcosahedronGeometry(.027,0),0xffffff,x,.006,.145,'yeux');blanc.scale.set(1.05,1.28,.42);blanc.material=blancYeux;
-      const iris=forme(yeux,new T.IcosahedronGeometry(.014,0),a.yeux.couleur,x,.004,.158,'yeux');iris.scale.set(.82,1.05,.42);iris.material=pupilleMat;yeuxMeshes.push(iris);
-      forme(yeux,new T.IcosahedronGeometry(.006,0),0x211a16,x,.004,.164,'yeux');
-    });
-    const paupieres=[-.065,.065].map(x=>{
-      const p=forme(tete,new T.IcosahedronGeometry(.031,0),peau,x,.008,.15,'peau');p.scale.set(1.05,1.25,.4);p.scale.y=.001;return p;
-    });
-    const nez=groupe(tete,'nez');
-    const nezMesh=forme(nez,new T.ConeGeometry(.027,.075,5),peau,0,-.035,.158,'peau');nezMesh.rotation.x=Math.PI/2;
-    roc(nez,.018,peau,0,-.067,.164,1.15,.7,.8,'peau');
+    tronc(tete,.185,.185,.2,peau,.05,.9);
+    const machoire=tronc(tete,.185,f?.095:.135,.11,peau,-.105,.9);
+    // même éclairage que le haut du visage, sinon le bas paraît barbu
+    machoire.geometry=machoire.geometry.toNonIndexed();machoire.geometry.computeVertexNormals();
+    const nm=machoire.geometry.attributes.normal;
+    for(let i=0;i<nm.count;i++){const x=nm.getX(i),y=nm.getY(i),z=nm.getZ(i),l=Math.hypot(x,z);if(Math.abs(y)<.95)nm.setXYZ(i,x/l,0,z/l)}
+    machoire.material.flatShading=false;
+    const yeux=groupe(tete,'yeux');[-.065,.065].forEach(x=>{const s=Math.sign(x);
+      if(!f){bloc3(yeux,.036,.062,.012,a.yeux.couleur,x,.004,.156);bloc3(tete,.088,.03,.022,fonce,x*1.08,.066,.158,s*.08);return}
+      bloc3(yeux,.056,.042,.01,'#f6f0e8',x,0,.155);bloc3(yeux,.03,.042,.012,a.yeux.couleur,x,0,.158);
+      bloc3(yeux,.066,.012,.014,'#1d120c',x,.025,.16,s*.08);bloc3(yeux,.022,.01,.014,'#1d120c',x+s*.036,.035,.159,s*.6);
+      bloc3(tete,.07,.012,.016,c,x*1.08,.074,.158,-s*.12);
+      bloc3(tete,.034,.016,.006,'#d98773',x*1.6,-.048,.152)});
+    const nez=groupe(tete,'nez');forme(nez,new T.ConeGeometry(f?.017:.028,f?.055:.085,4),peau,0,f?-.038:-.035,f?.158:.163);
     const bouche=groupe(tete,'bouche');
-    const boucheMesh=bloc3(bouche,.052,.009,.012,'#8a4f3e',0,-.105,.142,0,'bouche');
-    const menton=roc(tete,.035,peau,0,-.13,.065,1.2,.65,.7,'peau');
-    const sourcils=groupe(tete,'sourcils'),sourcilsMeshes=[];
-    [-.065,.065].forEach(x=>sourcilsMeshes.push(bloc3(sourcils,.065,.014,.016,fonce,x,.047,.155,x>0?.07:-.07,'cheveux')));
-    [-.18,.18].forEach(x=>roc(tete,.042,peau,x,-.005,0,.55,1.1,.8,'peau'));
-
-    // Coiffures low poly à volumes anguleux : courts, mi-longs et longs.
-    const cheveux=groupe(tete,'cheveux'),coiffures={};
-    const cheveuxMat=couleur=>couleur;
-    function faireCoiffure(style){
-      const grp=groupe(cheveux,'coiffure-'+style);
-      const cheveuxCouleur=cheveuxMat(c);
-      const calotte=forme(grp,new T.IcosahedronGeometry(.17,0),cheveuxCouleur,0,.16,-.005,'cheveux');
-      calotte.scale.set(1.08,.68,.92);
-      // Quelques mèches anguleuses lisibles, sans multiplier inutilement les polygones.
-      roc(grp,.075,cheveuxCouleur,-.075,.19,.075,1.15,.58,.9,'cheveux');
-      roc(grp,.078,cheveuxCouleur,.035,.205,.07,1.25,.62,.9,'cheveux');
-      roc(grp,.06,cheveuxCouleur,.105,.16,.035,1.05,.7,.9,'cheveux');
-      const frange=forme(grp,new T.ConeGeometry(.065,.13,5),cheveuxCouleur,-.055,.105,.145,'cheveux');frange.rotation.z=-.42;frange.rotation.x=.18;
-      if(style!=='court'){
-        [-1,1].forEach(side=>{
-          const longueur=style==='long'?.39:.22;
-          const m=forme(grp,new T.CylinderGeometry(.075,.055,longueur,5,1),cheveuxCouleur,side*.17,-.10-longueur*.28,.015,'cheveux');
-          m.rotation.z=-side*.08;
-        });
-        if(style==='long'){
-          const arriere=forme(grp,new T.ConeGeometry(.13,.43,6),cheveuxCouleur,0,-.12,-.17,'cheveux');
-          arriere.rotation.x=Math.PI+.12;
-        }
-      }
-      return grp;
-    }
-    coiffures.court=faireCoiffure('court');
-    coiffures['mi-long']=faireCoiffure('mi-long');
-    coiffures.long=faireCoiffure('long');
-    const styleInitial=styleAutoriseLocal(a.cheveux.style,a.genre)?a.cheveux.style:(f?'long':'court');
-    Object.entries(coiffures).forEach(([nom,grp])=>grp.visible=nom===styleInitial);
-
-    // Barbe et moustache : options masculines seulement.
-    const pilosite=groupe(tete,'pilosite');
-    const moustache=bloc3(pilosite,.11,.025,.025,c,0,-.075,.15,0,'cheveux');
-    const barbeMenton=roc(pilosite,.055,c,0,-.145,.105,.9,1.25,.8,'cheveux');
-    const barbeJoues=[-.13,.13].map(x=>roc(pilosite,.035,c,x,-.105,.09,.8,1.5,.8,'cheveux'));
-    const barbeStyle=a.genre==='homme'&&['moustache','courte','complete'].includes(a.barbe)?a.barbe:'aucune';
-    pilosite.visible=barbeStyle!=='aucune';
-    moustache.visible=barbeStyle!=='aucune';
-    barbeMenton.visible=barbeStyle==='courte'||barbeStyle==='complete';
-    barbeJoues.forEach(m=>m.visible=barbeStyle==='complete');
-
-    // Bras : épaule, bras supérieur, coude, avant-bras, main.
+    if(f){bloc3(bouche,.056,.014,.012,'#b4505c',0,-.088,.132);bloc3(bouche,.04,.016,.012,'#cc6a72',0,-.102,.126)}
+    else bloc3(bouche,.06,.014,.012,'#8a4f3e',0,-.096,.138);
+    [-.18,.18].forEach(x=>roc(tete,.042,peau,x,-.005,0,.55,1.1,.8));
+    const cheveux=groupe(tete,'cheveux');
+    const meche=(rh,rb,h,y,debut=0,tour=Math.PI*2,pans=8)=>{const m=forme(cheveux,new T.CylinderGeometry(rh,rb,h,pans,1,true,debut,tour),c,0,y);m.scale.z=.9;return m};
+    tronc(cheveux,.12,.193,.045,c,.17,.9);
+    meche(.193,.193,.05,.125,Math.PI/8);
+    const fond=f?-.13:-.07;
+    meche(.193,.193,.1-fond,(.1+fond)/2,Math.PI*3/8,Math.PI*5/4,5);
+    if(f){[-1,1].forEach(s=>{bloc3(cheveux,.026,.27,.07,c,s*.182,-.025,.062);bloc3(cheveux,.08,.035,.018,c,s*.075,.118,.162,-s*.28)});
+      const q=forme(cheveux,new T.ConeGeometry(.075,.34,12),c,0,-.09,-.215);q.rotation.x=Math.PI+.22}
+    // bras : épaule > coude > main (gauche en premier)
     const coudes=[],mains=[];
-    const bras=[-1,1].map(side=>{
-      const p=groupe(root,'bras',side*(ep+.035),1.15,0);p.rotation.z=side*.13;
-      roc(p,.078,haut,0,0,0,1.08,1,.95);
-      tronc(p,.072,.052,.22,haut,-.105,.92);
-      tronc(p,.061,.061,.052,cuir,-.225,.92);
-      const coude=groupe(p,'coude',0,-.25,0);coudes.push(coude);
-      roc(coude,.043,peau,0,0,0);
-      tronc(coude,.05,.034,.22,peau,-.1,.92);
-      roc(coude,.034,peau,0,-.045,.012,.9,1.15,.9);
-      // brassard de tissu/cuir et main simplifiée.
-      tronc(coude,.052,.052,.055,fonce,-.19,.92);
-      const main=groupe(coude,'main',0,-.24,0);mains.push(main);
-      roc(main,.038,peau,0,-.015,0,.9,1.1,.8);
-      bloc3(main,.025,.065,.028,peau,-side*.035,-.045,.025,-side*.2);
-      return p;
-    });
-
-    // Jambes : pantalon, genou, bas de jambe et bottes. Les semelles reposent à y=0.
+    const bras=[-1,1].map(s=>{const p=groupe(root,'bras',s*(ep+.035),1.15,0);p.rotation.z=s*.13;
+      roc(p,.075,haut,0,0,0);tronc(p,.07,.052,.23,haut,-.11);tronc(p,.06,.06,.045,haut,-.23);
+      const co=groupe(p,'coude',0,-.25,0);coudes.push(co);
+      tronc(co,.047,.03,.22,peau,-.1);
+      const main=groupe(co,'main',0,-.24,0);mains.push(main);
+      bloc3(main,.045,.075,.075,peau,0,0,0);bloc3(main,.035,.055,.068,peau,-s*.006,-.058,0,-s*.2);
+      bloc3(main,.028,.065,.028,peau,-s*.012,-.012,.052,-s*.15);
+      return p});
+    // jambes : pantalon, revers clair, botte
     const genoux=[];
-    const jambes=[-1,1].map(side=>{
-      const p=groupe(root,'jambe',side*.095,.66,0);
-      tronc(p,.092,.068,.33,bas,-.15,.92);
-      // Renfort polygonal discret sur le pantalon.
-      roc(p,.055,cuir,side*.012,-.245,.046,.95,.62,.42);
-      const genou=groupe(p,'genou',0,-.32,0);genoux.push(genou);
-      roc(genou,.072,bas,0,0,0,1.02,1,.92);
-      tronc(genou,.068,.078,.09,bas,-.04,.9);
-      tronc(genou,.082,.07,.075,haut,-.11,.9);
-      tronc(genou,.066,.055,.17,cuir,-.22,.9);
-      bloc3(genou,.125,.075,.2,cuir,0,-.3025,.035);
-      bloc3(genou,.13,.022,.21,fonce,0,-.329,.035);
-      return p;
-    });
-
-    Object.assign(root.userData,{bras,jambes,coudes,genoux,mains,paupieres});
-    root.userData.parties={corps,tete,yeux,nez,bouche,sourcils,pilosite,cheveux,bras,jambes,coiffures};
-    root.userData.visageMeshes={crane,machoire,yeux:yeuxMeshes,paupieres,nez:nezMesh,bouche:boucheMesh,sourcils:sourcilsMeshes};
-    root.userData.pilosite={groupe:pilosite,moustache,menton:barbeMenton,joues:barbeJoues};
-    root.userData.apparence=a;
-    appliquer(root,a);
+    const jambes=[-1,1].map(s=>{const p=groupe(root,'jambe',s*.095,.66,0);
+      tronc(p,.09,.068,.33,bas,-.15);
+      const ge=groupe(p,'genou',0,-.32,0);genoux.push(ge);
+      roc(ge,.072,bas,0,0,0);tronc(ge,.068,.078,.09,bas,-.04);
+      tronc(ge,.082,.07,.075,haut,-.11);
+      tronc(ge,.066,.055,.17,cuir,-.22);
+      bloc3(ge,.125,.075,.2,cuir,0,-.3025,.035);bloc3(ge,.13,.022,.21,fonce,0,-.329,.035);
+      return p});
+    Object.assign(root.userData,{bras,jambes,coudes,genoux,mains});
+    root.userData.parties={corps,tete,yeux,nez,bouche,cheveux,bras,jambes};
     plier(root);
+    root.scale.setScalar(1.2); // taille d'ensemble : les proportions ne changent pas
     return root;
   }
-  function styleAutoriseLocal(style,genre){
-    if(genre==='femme')return style==='mi-long'||style==='long';
-    return style==='court'||style==='mi-long';
-  }
-  function appliquer(root,patch){
-    if(!root)return;
-    const a=fusion(root.userData.apparence||defaut,patch||{});
-    const genre=a.genre==='femme'?'femme':'homme';
-    const style=styleAutoriseLocal(a.cheveux.style,genre)?a.cheveux.style:(genre==='femme'?'long':'court');
-    root.traverse(m=>{
-      if(!m.isMesh||!m.userData.fdPart)return;
-      const key=m.userData.fdPart;
-      const couleur=key==='peau'?a.peau:key==='yeux'?a.yeux.couleur:key==='bouche'?'#8a4f3e':a.cheveux.couleur;
-      m.material.color.set(couleur);
-    });
-    const styles=root.userData.parties?.coiffures||{};
-    Object.entries(styles).forEach(([nom,grp])=>grp.visible=nom===style);
-    const pil=root.userData.pilosite;
-    if(pil){
-      const b=genre==='homme'&&['moustache','courte','complete'].includes(a.barbe)?a.barbe:'aucune';
-      pil.groupe.visible=b!=='aucune';pil.moustache.visible=b!=='aucune';
-      pil.menton.visible=b==='courte'||b==='complete';pil.joues.forEach(m=>m.visible=b==='complete');
-    }
-    const v={...visageDefaut,...(a.visage||{})},parts=root.userData.visageMeshes;
-    if(parts){
-      parts.crane.scale.set(v.largeur/100,v.hauteur/100,.9);
-      parts.machoire.scale.set(v.largeur/100,v.hauteur/100,.9);
-      parts.yeux.forEach((m,i)=>{
-        m.scale.set(v.yeuxTaille/100,v.yeuxTaille/100,1);
-        m.position.x=(i===0?-.065:.065)*(v.yeuxEcart/100);
-      });
-      (parts.paupieres||[]).forEach((m,i)=>{
-        m.scale.x=v.yeuxTaille/100;
-        m.position.x=(i===0?-.065:.065)*(v.yeuxEcart/100);
-      });
-      parts.nez.scale.set(v.nez/100,v.nez/100,v.nez/100);
-      parts.bouche.scale.x=v.bouche/100;
-      parts.sourcils.forEach((m,i)=>{
-        m.scale.set(v.sourcils/100,v.sourcils/100,1);
-        m.position.x=(i===0?-.065:.065)*(v.yeuxEcart/100);
-      });
-    }
-    root.userData.apparence=a;
-  }
+  // coudes et genoux suivent le mouvement des épaules et des hanches
   function plier(root){
-    const u=root&&root.userData;if(!u||!u.genoux)return;
-    u.coudes.forEach((q,i)=>{
-      const swing=Math.abs(u.bras[i].rotation.x);
-      q.rotation.x=-.10-Math.min(.75,swing)*.35;
-    });
-    u.genoux.forEach((q,i)=>{
-      const swing=u.jambes[i].rotation.x;
-      q.rotation.x=Math.max(0,swing)*.55;
-    });
+    const u=root.userData;if(!u.genoux)return;
+    u.coudes.forEach((q,i)=>q.rotation.x=-.12-Math.min(.9,Math.abs(u.bras[i].rotation.x))*.5-(u.course||0));
+    u.genoux.forEach((q,i)=>q.rotation.x=Math.abs(u.jambes[i].rotation.x)*(u.jambes[i].rotation.x>0?1.1:.35));
   }
-  g.FDPerso={defaut,creer:creerModele,appliquer,plier};
+  g.FDPerso={defaut,creer:creerModele,plier};
 })(window);
-// Le genre du personnage vient de l'identité choisie sur cet appareil.
-// Le bouton de test n'est visible qu'après déverrouillage local administrateur.
-essai.addEventListener('click',()=>{
-  if(localStorage.getItem(ADMIN_KEY)!=='1'||!perso||!scene)return;
-  const nouveauGenre=window.__fdGenre==='homme'?'femme':'homme';
-  const ancien=perso,position=ancien.position.clone(),rotation=ancien.rotation.clone(),visible=ancien.visible;
-  const nouveau=FDPerso.creer({genre:nouveauGenre,...(window.__fdAppearance||{})});
-  nouveau.position.copy(position);nouveau.rotation.copy(rotation);nouveau.visible=visible;
-  if(window.__fdSetNameTag)window.__fdSetNameTag(nouveau,window.__fdProfile?.pseudo||'Joueur');
-  scene.remove(ancien);scene.add(nouveau);perso=nouveau;jambes=nouveau.userData.jambes;
-  window.__fdGenre=nouveauGenre;essai.textContent='Perso : '+(nouveauGenre==='homme'?'homme':'femme');
-});
+// identité (pseudo + genre) et mode test administrateur
+const PROFILE_KEY='free-dungeon.identity.v1',ADMIN_KEY='free-dungeon.admin.local.v1',ADMIN_PIN='2007';
+const $id=i=>document.getElementById(i);
+let profile=null,pendingStart=false;
+try{profile=JSON.parse(localStorage.getItem(PROFILE_KEY))}catch(e){}
+if(!profile||!profile.pseudo||!['homme','femme'].includes(profile.genre))profile=null;
+function afficherProfil(){
+  $id('identite').hidden=!!profile;$id('profil-badge').hidden=!profile;
+  if(profile){window.__fdProfile=profile;window.__fdGenre=profile.genre;$id('profil-pseudo').textContent=profile.pseudo}
+}
+afficherProfil();
+function validerIdentite(){
+  const pseudo=$id('identite-pseudo').value.trim().replace(/\s+/g,' '),genre=$id('identite-genre').value;
+  if(pseudo.length<2){$id('identite-pseudo').value='';$id('identite-pseudo').placeholder='2 lettres minimum';return}
+  profile={pseudo,genre,version:1};
+  try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}catch(err){}
+  afficherProfil();
+  if(pendingStart){pendingStart=false;$id('jouer').click()}
+}
+$id('identite-ok').onclick=validerIdentite;
+$id('identite-form').onsubmit=e=>e.preventDefault();
+$id('identite-pseudo').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();validerIdentite()}};
+window.__fdSetNameTag=(group,name)=>{
+  if(!group||!window.THREE)return;
+  let tag=group.userData.fdNameTag;
+  if(!tag){
+    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+    const ctx=canvas.getContext('2d');
+    const texture=new THREE.CanvasTexture(canvas);texture.minFilter=THREE.LinearFilter;
+    tag=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
+    tag.position.set(0,2.05,0);tag.scale.set(1.1,.275,1);tag.renderOrder=10;
+    group.add(tag);group.userData.fdNameTag=tag;group.userData.fdNameCanvas=canvas;
+  }
+  if(group.userData.fdNom===name)return;group.userData.fdNom=name;
+  const canvas=group.userData.fdNameCanvas,ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='rgba(12,16,28,.78)';
+  const round=(x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fill()};
+  round(12,14,488,100,24);
+  ctx.font='bold 54px Alegreya, Georgia, serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='#fff4d8';ctx.shadowColor='#000';ctx.shadowBlur=5;
+  let label=String(name||'Joueur').slice(0,18);
+  while(ctx.measureText(label).width>440&&label.length>2)label=label.slice(0,-1);
+  ctx.fillText(label,256,66);
+  group.userData.fdNameTag.material.map.needsUpdate=true;
+};
+const essai=$id('essai');
+const texteEssai=()=>essai.textContent='Perso : '+(window.__fdGenre||'homme');
+try{essai.hidden=localStorage.getItem(ADMIN_KEY)!=='1'}catch(e){essai.hidden=true}
+texteEssai();
+$id('profil-badge').onclick=()=>$id('admin').hidden=!$id('admin').hidden;
+$id('admin-ok').onclick=()=>{
+  const c=$id('admin-code');
+  if(c.value!==ADMIN_PIN){c.value='';c.placeholder='Incorrect';return}
+  try{localStorage.setItem(ADMIN_KEY,'1')}catch(e){}
+  essai.hidden=false;$id('admin').hidden=true;c.value='';
+};
+essai.onclick=()=>{
+  if(!perso)return;
+  const genre=window.__fdGenre==='homme'?'femme':'homme',m=FDPerso.creer({genre});
+  m.position.copy(perso.position);m.rotation.copy(perso.rotation);
+  scene.remove(perso);scene.add(m);perso=m;jambes=m.userData.jambes;
+  window.__fdGenre=genre;texteEssai();essai.blur();
+};
 function creer(){
   rendu=new THREE.WebGLRenderer({antialias:true});
   rendu.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -1189,8 +833,8 @@ function creer(){
   const solLab=bloc(10,.2,14,0x4a4d50,200,-.1,0);
   const pan=0xb9b2a2;
   petits=[bloc(10,6,.3,pan,200,3,-7.15),bloc(10,6,.3,pan,200,3,7.15),bloc(.3,6,14,pan,194.85,3,0)];
-  grands=[bloc(24,6,.3,pan,217,3,-19.15),bloc(24,6,.3,pan,217,3,19.15),bloc(.3,6,38,pan,229.15,3,0)];
-  commun=[bloc(.3,6,17.2,pan,205,3,-10.4),bloc(.3,6,17.2,pan,205,3,10.4),bloc(.3,2.8,3.6,pan,205,4.6,0)];
+  grands=[bloc(24,6,.3,pan,217,3,-26.15),bloc(24,6,.3,pan,217,3,26.15),bloc(.3,6,52,pan,229.15,3,0)];
+  commun=[bloc(.3,6,24.2,pan,205,3,-13.9),bloc(.3,6,24.2,pan,205,3,13.9),bloc(.3,2.8,3.6,pan,205,4.6,0)];
   // double porte
   portes=[-1,1].map(c=>{
     const g=new THREE.Group();g.position.set(205,0,c*1.8);scene.add(g);
@@ -1202,12 +846,6 @@ function creer(){
   // toit en verre
   toit=new THREE.Group();scene.add(toit);
   const verre=new THREE.MeshBasicMaterial({color:0xcfeaff,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false});
-  [[217,24,38]].forEach(([x,l,p])=>{
-    const v=new THREE.Mesh(new THREE.PlaneGeometry(l,p),verre);v.rotation.x=Math.PI/2;v.position.set(x,6,0);toit.add(v);
-    const nx=Math.round(l/4),nz=Math.round(p/4);
-    for(let n=0;n<=nx;n++)bloc(.14,.14,p,0x4d5560,x-l/2+n*l/nx,6,0,toit);
-    for(let n=0;n<=nz;n++)bloc(l,.14,.14,0x4d5560,x,6,-p/2+n*p/nz,toit);
-  });
   // salle des tubes : vieux laboratoire (textures dessinées)
   const texture=(fond,pas,rivets)=>{
     const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
@@ -1228,6 +866,57 @@ function creer(){
   couvrir(solLab,tSol,2.5,3.5);
   couvrir(petits[0],tMur,3,2);couvrir(petits[1],tMur,3,2);couvrir(petits[2],tMur,4,2);
   couvrir(commun[0],tMur,5,2);couvrir(commun[1],tMur,5,2);couvrir(commun[2],tMur,1,1);
+  // grande salle : vieux terrain d'entraînement (pierre, bois, terre battue, toile)
+  const peindre=(fond,dessin)=>{
+    const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+    g.fillStyle=fond;g.fillRect(0,0,256,256);dessin(g);
+    for(let n=0;n<1500;n++){g.fillStyle=n%2?'#0002':'#fff1';g.fillRect(Math.random()*256,Math.random()*256,3,3)}
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
+  };
+  const trait=(g,x,y,dx,dy,coul,ep)=>{g.strokeStyle=coul;g.lineWidth=ep;g.beginPath();g.moveTo(x,y);g.lineTo(x+dx,y+dy);g.stroke()};
+  const tPierre=peindre('#4e4236',g=>{
+    for(let r=0;r<4;r++)for(let i=-1;i<3;i++){
+      const x=i*96+(r%2)*48,y=r*64;
+      g.fillStyle=['#8d7b63','#9a8a72','#7f705c','#a08c6e'][(r*3+i+4)%4];g.fillRect(x+4,y+4,88,56);
+      g.fillStyle='#fff2';g.fillRect(x+4,y+4,88,5);g.fillStyle='#0003';g.fillRect(x+4,y+53,88,7);
+    }
+  });
+  const tBois=peindre('#6b4a2c',g=>{
+    for(let x=0;x<256;x+=43){
+      g.fillStyle=x%86?'#0002':'#fff1';g.fillRect(x,0,43,256);
+      for(let n=0;n<12;n++)trait(g,x+5+Math.random()*32,Math.random()*256,Math.random()*4-2,20+Math.random()*50,'#3a261588',2);
+      trait(g,x,0,0,256,'#24170c',4);g.fillStyle='#2a2a2a';[14,238].forEach(y=>g.fillRect(x+19,y,6,6));
+    }
+  });
+  const tTerre=peindre('#a58559',g=>{
+    for(let n=0;n<40;n++){g.fillStyle=n%2?'#6b4f3028':'#d8bd8a30';g.beginPath();g.arc(Math.random()*256,Math.random()*256,6+Math.random()*26,0,7);g.fill()}
+    for(let n=0;n<90;n++)trait(g,Math.random()*256,Math.random()*256,Math.random()*16-8,Math.random()*16-8,'#d9b866aa',2);
+  });
+  const tToile=peindre('#8a5a3c',g=>{
+    for(let n=0;n<256;n+=8){trait(g,n,0,0,256,'#0002',2);trait(g,0,n,256,0,'#fff1',2)}
+    for(let n=0;n<30;n++)trait(g,Math.random()*256,Math.random()*256,Math.random()*40-20,Math.random()*10-5,'#d8c29a66',2);
+  });
+  couvrir(grands[0],tPierre,6,1.5);couvrir(grands[1],tPierre,6,1.5);couvrir(grands[2],tPierre,13,1.5);
+  [-1,1].forEach(s=>couvrir(bloc(.06,6,24.2,0xffffff,205.18,3,s*13.9),tPierre,6,1.5));
+  couvrir(bloc(.06,2.8,3.6,0xffffff,205.18,4.6,0),tPierre,.9,.7);
+  // charpente : poteaux et poutres
+  for(let x=207;x<=229;x+=5.5)[-25.85,25.85].forEach(z=>bloc(.35,6,.3,0x4a3120,x,3,z));
+  for(let z=-25.8;z<=25.9;z+=12.9)bloc(.3,6,.35,0x4a3120,228.85,3,z);
+  [-25.85,25.85].forEach(z=>bloc(24,.35,.35,0x4a3120,217,4.4,z));bloc(.35,.35,52,0x4a3120,228.85,4.4,0);
+  {
+    const forme=new THREE.Shape();forme.moveTo(205,-26);forme.lineTo(229,-26);forme.lineTo(229,26);forme.lineTo(205,26);
+    // [x, z, profondeur, largeur, colonnes]
+    [[224,-13,5,12,3],[224,13,5,12,3],[217,0,5,40,5],[210,-13,5,12,3],[210,13,5,12,3]].forEach(([x,z,p,l,n])=>{
+      const a=x-p/2,b=x+p/2,c=z-l/2,d=z+l/2,h=new THREE.Path();
+      h.moveTo(a,c);h.lineTo(a,d);h.lineTo(b,d);h.lineTo(b,c);forme.holes.push(h);
+      const v=new THREE.Mesh(new THREE.PlaneGeometry(p,l),verre);v.rotation.x=Math.PI/2;v.position.set(x,6,z);toit.add(v);
+      for(let i=0;i<=3;i++)bloc(.14,.16,l+.14,0x4a3b2c,a+i*p/3,5.96,z,toit);
+      for(let i=0;i<=n;i++)bloc(p+.14,.16,.14,0x4a3b2c,x,5.96,c+i*l/n,toit);
+    });
+    const t=tBois.clone();t.repeat.set(.25,.25);t.needsUpdate=true;
+    const plein=new THREE.Mesh(new THREE.ShapeGeometry(forme),new THREE.MeshLambertMaterial({map:t,color:0xd8c4a4,side:THREE.DoubleSide}));
+    plein.rotation.x=Math.PI/2;plein.position.y=6;toit.add(plein);
+  }
   const metal=new THREE.MeshPhongMaterial({color:0x6e5f4c,shininess:30});
   [[petits[0],10,0,.3,true],[petits[1],10,0,-.3,true],[petits[2],14,.3,0,false]].forEach(([m,l,x,z,enX])=>[1.5,2.1].forEach(y=>{
     const tuyau=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,l,8),metal);
@@ -1293,13 +982,13 @@ function creer(){
   });
   // grande salle : tapis, 4 plateaux en béton, fosse ovale et forge
   {
-    const BETON=0x8f918c,BOIS=0x8a5a32,FER=0x3c3f46,OR=0xc9a24a,cx=222.5,cz=1.4,rx=6,rz=3.9;
+    const BETON=0x8f918c,BOIS=0x8a5a32,FER=0x3c3f46,OR=0xc9a24a,cx=221,cz=0,rx=7,rz=7,x0=cx-rx;
     const plateaux=[[217,228.7,-18.6,-11,-14.8],[220,228.7,-9.6,-3,-6.3],[220,228.7,6.2,11.8,9],[220,228.7,13,18.6,15.8]];
     const groupe=(x,y,z,parent=scene)=>{const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g};
     const dansFosse=(x,z)=>Math.hypot((x-cx)/rx,(z-cz)/rz)<1;
     sol=(x,z)=>{
       if(x<205)return 0;
-      if(dansFosse(x,z))return Math.abs(z-cz)<.9&&x<218.3?-.2*Math.min(5,Math.ceil((x-216.5)/.36)):-1;
+      if(dansFosse(x,z))return Math.abs(z-cz)<.9&&x<x0+3.6?-.2*Math.max(1,Math.min(10,Math.ceil((x-x0)/.36))):-2;
       for(const [a,b,c,d,m] of plateaux){
         if(x>=a&&x<=b&&z>=c&&z<=d)return .8;
         if(x>=a-1.4&&x<a&&Math.abs(z-m)<1.2)return .2*Math.min(4,Math.floor((x-a+1.4)/.35)+1);
@@ -1307,22 +996,31 @@ function creer(){
       return 0;
     };
     // sol percé à l'emplacement de la fosse
-    const f=new THREE.Shape();f.moveTo(205,-19);f.lineTo(229,-19);f.lineTo(229,19);f.lineTo(205,19);
+    const f=new THREE.Shape();f.moveTo(205,-26);f.lineTo(229,-26);f.lineTo(229,26);f.lineTo(205,26);
     const trou=new THREE.Path();trou.absellipse(cx,-cz,rx,rz,0,Math.PI*2,true);f.holes.push(trou);
-    const dallage=new THREE.Mesh(new THREE.ShapeGeometry(f,48),new THREE.MeshLambertMaterial({color:0x9a9385}));
+    const dallage=new THREE.Mesh(new THREE.ShapeGeometry(f,48),new THREE.MeshLambertMaterial({map:tTerre.clone()}));
+    dallage.material.map.needsUpdate=true;
+    dallage.material.map.repeat.set(.25,.25);
     dallage.rotation.x=-Math.PI/2;scene.add(dallage);
-    const paroi=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,48,1,true),new THREE.MeshLambertMaterial({color:0x6d675d,side:THREE.BackSide}));
-    paroi.scale.set(rx,1,rz);paroi.position.set(cx,-.5,cz);scene.add(paroi);
-    const fond=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshLambertMaterial({color:0xb59a6c}));
-    fond.scale.set(rx,rz,1);fond.rotation.x=-Math.PI/2;fond.position.set(cx,-1,cz);scene.add(fond);
-    for(let i=1;i<5;i++)bloc(.36,1-.2*i,1.8,BETON,216.5+.36*(i-.5),-1+(1-.2*i)/2,cz);
+    const paroi=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,48,1,true),new THREE.MeshLambertMaterial({map:(()=>{const t=tPierre.clone();t.repeat.set(9,.5);t.needsUpdate=true;return t})(),side:THREE.BackSide}));
+    paroi.scale.set(rx,2,rz);paroi.position.set(cx,-1,cz);scene.add(paroi);
+    const fond=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshLambertMaterial({map:tTerre}));
+    fond.scale.set(rx,rz,1);fond.rotation.x=-Math.PI/2;fond.position.set(cx,-2,cz);scene.add(fond);
+    for(let i=1;i<10;i++)couvrir(bloc(.36,2-.2*i,1.8,0xffffff,x0+.36*(i-.5),-2+(2-.2*i)/2,cz),tPierre,.5,.4);
     // tapis rouge bordé d'or
-    const tapis=(a,b,c,d)=>{bloc(b-a+.3,.012,d-c+.3,OR,(a+b)/2,.006,(c+d)/2);bloc(b-a,.024,d-c,0x8c1f2b,(a+b)/2,.012,(c+d)/2)};
-    tapis(205.2,209,-1.1,1.1);tapis(209,211,-15.8,16.8);
-    [[215.4,-14.8],[218.4,-6.3],[216.3,cz],[218.4,9],[218.4,15.8]].forEach(([b,z])=>tapis(211,b,z-.9,z+.9));
-    plateaux.forEach(([a,b,c,d,m])=>{
-      bloc(b-a,.8,d-c,BETON,(a+b)/2,.4,(c+d)/2);
-      for(let i=0;i<4;i++)bloc(.35,.2*(i+1),2.4,0x7d7f7a,a-1.4+.35*i+.175,.1*(i+1),m);
+    const tapis=(a,b,c,d)=>{bloc(b-a+.3,.012,d-c+.3,0x8a7440,(a+b)/2,.006,(c+d)/2);couvrir(bloc(b-a,.024,d-c,0x8c1f2b,(a+b)/2,.012,(c+d)/2),tToile,(b-a)/3,(d-c)/3)};
+    tapis(205.2,209,-1.1,1.1);tapis(209,211,-22.3,20.3);
+    [[215.4,-21.3],[218.4,-12.8],[x0-.2,cz],[218.4,12.5],[218.4,19.3]].forEach(([b,z])=>tapis(211,b,z-.9,z+.9));
+    const debutZones=scene.children.length;
+    plateaux.forEach(([a,b,c,d,m],n)=>{
+      couvrir(bloc(b-a,.8,d-c,0xffffff,(a+b)/2,.4,(c+d)/2),tPierre,(d-c)/4,.25);
+      // dessus : terre battue (tir, mannequins), planches (robot), dalles (forge)
+      couvrir(bloc(b-a-.3,.01,d-c-.3,0xffffff,(a+b)/2,.806,(c+d)/2),[tTerre,tTerre,tBois,tPierre][n],(b-a)/3,(d-c)/3);
+      [c+.08,d-.08].forEach(z=>bloc(b-a,.06,.16,0x4a3120,(a+b)/2,.83,z));
+      for(let i=0;i<4;i++){
+        couvrir(bloc(.35,.2*(i+1),2.4,0xffffff,a-1.4+.35*i+.175,.1*(i+1),m),tPierre,.6,.25);
+        bloc(.08,.05,2.42,0x4a3120,a-1.4+.35*i+.04,.2*(i+1),m);
+      }
     });
     const ronds=[]; // obstacles ronds [x,z,rayon]
     // 1. tir à l'arc
@@ -1340,36 +1038,124 @@ function creer(){
     cible(223,-17);cible(223,-12.6);cible(227.8,-16.3);cible(227.8,-13.3);
     const mobile=cible(225.5,-14.8,false);
     // 2. mannequins
-    const mannequin=(x,z)=>{
-      const g=groupe(x,.8,z);ronds.push([x,z,.6]);
-      bloc(.18,1,.18,BOIS,0,.5,0,g);bloc(.45,.8,.65,0xb99b63,0,1.3,0,g);bloc(.45,.45,.45,0xb99b63,0,1.95,0,g);bloc(.18,.18,1.3,BOIS,0,1.5,0,g);
+    // tous tournés vers l'escalier de leur zone (218.6, -6.3)
+    const vers=(x,z)=>Math.atan2(218.6-x,-6.3-z);
+    const boule=(r,c,x,y,z,g,sy=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);m.scale.y=sy;g.add(m);return m};
+    const rond=(r1,r2,h,c,x,y,z,g)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,10),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);g.add(m);return m};
+    const mannequin=(x,z)=>{ // mannequin de paille : face vers +z
+      const g=groupe(x,.8,z);g.rotation.y=vers(x,z);ronds.push([x,z,.6]);
+      const TOILE=0xb99b63,CORDE=0x6b4a2c,PAILLE=0xe0c069;
+      bloc(.7,.12,.14,BOIS,0,.06,0,g);bloc(.14,.12,.7,BOIS,0,.06,0,g);rond(.09,.11,1,BOIS,0,.55,0,g);
+      rond(.34,.24,.78,TOILE,0,1.34,0,g).scale.z=.7;boule(.34,TOILE,0,1.7,0,g,.45).scale.z=.7;
+      boule(.23,TOILE,0,2.08,0,g,1.1);rond(.1,.1,.14,CORDE,0,1.86,0,g);
+      [-.08,.08].forEach(d=>[-.8,.8].forEach(r=>{bloc(.1,.022,.02,0x2a1a10,d,2.11,.22,g).rotation.z=r}));
+      [-1,1].forEach(s=>{rond(.1,.12,.5,TOILE,s*.52,1.6,0,g).rotation.z=Math.PI/2;rond(.115,.115,.06,CORDE,s*.72,1.6,0,g).rotation.z=Math.PI/2;
+        for(let i=-2;i<=2;i++){const b=bloc(.24,.022,.022,PAILLE,s*.86,1.6+i*.04,i%2*.04,g);b.rotation.z=s*i*.2}});
+      for(let i=0;i<9;i++)bloc(.025,.22,.025,PAILLE,(i-4)*.055,.88,.1,g).rotation.z=(i-4)*.09;
+      [1.05,1.45].forEach(y=>rond(.25+(y-.95)*.13,.25+(y-.95)*.13,.06,CORDE,0,y,0,g).scale.z=.72);
+      const cercle=(r,c,p)=>rond(r,r,.02,c,0,1.35,p,g).rotation.x=Math.PI/2;
+      cercle(.17,0xa8352c,.23);cercle(.11,0xe8dcc0,.24);cercle(.05,0xa8352c,.25);
       return g;
     };
     mannequin(224.3,-8.6);mannequin(224.3,-4);
-    const arme=groupe(-.15,1.5,.65,mannequin(227.5,-6.3));
-    bloc(.1,1.1,.1,0xd9dde2,0,.65,0,arme);bloc(.14,.08,.36,OR,0,.12,0,arme);
+    // le bretteur : un vrai perso sans jambes, planté sur son poteau
+    const poteau=groupe(227.5,.8,-6.3);poteau.rotation.y=vers(227.5,-6.3);ronds.push([227.5,-6.3,.6]);
+    bloc(.7,.12,.14,BOIS,0,.06,0,poteau);bloc(.14,.12,.7,BOIS,0,.06,0,poteau);rond(.1,.12,.86,BOIS,0,.43,0,poteau);
+    // même corps que les persos, habillé en mannequin : toile, sans visage ni jambes
+    const habiller=(modele,couleur,brillance=0)=>{
+      modele.traverse(m=>{if(m.isMesh){m.material.color.setHex(couleur(m.material.color.getHexString()));if(brillance){m.material.specular.setHex(0x99aabb);m.material.shininess=brillance}}});
+      modele.userData.parties.tete.children.forEach((m,i)=>m.visible=i<2); // crâne et mâchoire seuls
+      return modele;
+    };
+    const soldat=habiller(FDPerso.creer({genre:'homme',tenue:{haut:'#7a2f28'}}),h=>h==='e6a878'?0xc4a66c:h==='7a2f28'?0x9c7f4c:0x6b4a2c);
+    poteau.add(soldat);soldat.userData.jambes.forEach(j=>j.visible=false);
+    {const t=soldat.userData.parties.tete,c=soldat.userData.parties.corps;
+      [-.07,.07].forEach(x=>[-.8,.8].forEach(r=>{bloc(.085,.018,.012,0x2a1a10,x,0,.17,t).rotation.z=r}));
+      for(let i=-2;i<=2;i++)bloc(.012,.045,.012,0x2a1a10,i*.035,-.095,.15,t);
+      bloc(.13,.04,.13,0x4a3120,0,1.25,0,c);
+      for(let i=0;i<7;i++)bloc(.016,.12,.016,0xe0c069,(i-3)*.045,.6,.08,c).rotation.z=(i-3)*.12;
+    }
+    const arme=soldat.userData.bras[1];arme.rotation.x=-.3;
+    const lame=groupe(0,0,0,soldat.userData.mains[1]);
+    bloc(.05,.05,.2,0x4a3120,0,0,.02,lame);bloc(.24,.05,.05,OR,0,0,.13,lame);bloc(.07,.02,.8,0xd9dde2,0,0,.55,lame);
+
     // 3. fosse : deux grilles et leurs leviers
     const grille=(x,demi,zLevier,xLevier)=>{
-      const g=groupe(x,-1,0),o={g,x,ouverte:false};
-      for(let z=cz-demi;z<=cz+demi;z+=.4)bloc(.1,1.6,.1,FER,0,.8,z,g);
-      bloc(.12,.12,demi*2,FER,0,1.55,cz,g);
-      bloc(.3,.5,.3,FER,xLevier,-.75,zLevier);
-      o.manche=groupe(xLevier,-.5,zLevier);bloc(.09,.7,.09,BOIS,0,.35,0,o.manche);bloc(.18,.18,.18,0xc92f2f,0,.7,0,o.manche);
+      const g=groupe(x,-2,0),o={g,x,ouverte:false};
+      for(let z=cz-demi;z<=cz+demi;z+=.4)bloc(.1,2.2,.1,FER,0,1.1,z,g);
+      bloc(.12,.12,demi*2,FER,0,2.2,cz,g);
+      bloc(.3,.5,.3,FER,xLevier,-1.75,zLevier);
+      o.manche=groupe(xLevier,-1.5,zLevier);bloc(.09,.7,.09,BOIS,0,.35,0,o.manche);bloc(.18,.18,.18,0xc92f2f,0,.7,0,o.manche);
       objets.push({x:xLevier,z:zLevier,r:1.4,nom:()=>o.ouverte?'Fermer la grille':'Ouvrir la grille',faire:()=>{
         const q=perso.position;if(o.ouverte&&Math.abs(q.x-x)<.5)return;o.ouverte=!o.ouverte}});
       return o;
     };
-    const grilles=[grille(219.3,3.3,cz+1.5,218.6),grille(226.2,3,cz+2,225.6)];
+    const grilles=[grille(219.3,6.6,cz+1.5,218.6),grille(226.2,4.5,cz+2,225.6)];
+    // cage en arc de cercle au-dessus de la fosse, ouverte côté escaliers
+    const debutCage=scene.children.length;
+    const fer=new THREE.MeshPhongMaterial({color:0x3a3633,specular:0x665a4a,shininess:25});
+    const tube=(courbe,r)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(courbe,24,r,6),fer);m.userData.passe=true;scene.add(m)};
+    const V=(x,y,z)=>new THREE.Vector3(x,y,z),libreEsc=a=>!(Math.cos(a)<0&&Math.abs(Math.sin(a)*rz)<1.6);
+    const arc=a=>{const x=cx+Math.cos(a)*rx,z=cz+Math.sin(a)*rz;return new THREE.QuadraticBezierCurve3(V(x,0,z),V(x,4.4,z),V(cx,4.4,cz))};
+    const N=32;
+    for(let i=0;i<N;i++){
+      const a=i*Math.PI*2/N,b=(i+1)*Math.PI*2/N;if(!libreEsc(a))continue;
+      const c=arc(a),p=c.getPoint(0);tube(c,i%4?.045:.085);
+      // platine scellée dans la pierre et pointe tournée vers l'extérieur
+      bloc(.3,.12,.3,0x2e2a27,p.x,.06,p.z);
+      const pic=new THREE.Mesh(new THREE.ConeGeometry(.07,.42,6),fer),q=c.getPoint(.2);
+      pic.position.set(q.x+Math.cos(a)*.18,q.y,q.z+Math.sin(a)*.18);pic.rotation.set(Math.sin(a)*1.57,0,-Math.cos(a)*1.57);scene.add(pic);
+      // cerclages horizontaux rivetés
+      if(libreEsc(b))[.12,.3,.55,.8].forEach(t=>{const u=c.getPoint(t),v=arc(b).getPoint(t);tube(new THREE.LineCurve3(u,v),.035);bloc(.11,.11,.11,0x6b5a45,u.x,u.y,u.z)});
+      if(libreEsc(b)){const m=(a+b)/2,l=bloc(.45,.18,rx*(b-a)+.05,0x8d7b63,cx+Math.cos(m)*(rx+.12),.09,cz+Math.sin(m)*(rz+.12));l.rotation.y=-m}
+    }
+    const moyeu=new THREE.Mesh(new THREE.TorusGeometry(.55,.1,8,20),fer);moyeu.rotation.x=Math.PI/2;moyeu.position.set(cx,4.4,cz);scene.add(moyeu);
+    scene.children.slice(debutCage).forEach(m=>m.userData.fixe=true); // la grille reste autour de la fosse
+
+    // coffres devant chaque zone
+    const coffre=(x,z)=>{
+      bloc(.6,.45,.9,0x6b4a2c,x,.23,z);bloc(.64,.2,.94,0x553a22,x,.55,z);
+      [-.28,.28].forEach(d=>bloc(.66,.68,.08,FER,x,.34,z+d));bloc(.05,.16,.14,OR,x-.34,.45,z);ronds.push([x,z,.65]);
+    };
+    [[214.9,-12.9],[217.9,-4.4],[217.9,10.9],[217.9,17.5],[213.2,3.8]].forEach(([x,z])=>coffre(x,z));
+    // décor du vieux terrain : tonneaux, caisses, foin, râteliers d'armes
+    const tonneau=(x,z)=>{
+      const m=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1,10),new THREE.MeshLambertMaterial({color:0x7a5230}));
+      m.position.set(x,.5,z);scene.add(m);[.2,.8].forEach(y=>bloc(.86,.07,.86,FER,x,y,z));ronds.push([x,z,.65]);
+    };
+    const caisse=(x,z)=>{bloc(.9,.9,.9,0x8a6a44,x,.45,z);bloc(.94,.1,.94,0x5a4128,x,.85,z);ronds.push([x,z,.75])};
+    const foin=(x,z)=>{bloc(1.3,.7,.9,0xb89a4e,x,.35,z);bloc(.08,.72,.92,0x6b4a2c,x,.36,z);ronds.push([x,z,.85])};
+    const ratelier=(x,z)=>{
+      [-.8,.8].forEach(d=>bloc(.12,1.3,.12,BOIS,x+d,.65,z));bloc(1.75,.1,.1,BOIS,x,1.05,z);
+      [-.45,0,.45].forEach(d=>{bloc(.08,1.5,.05,0x8d9298,x+d,.85,z);bloc(.3,.07,.08,OR,x+d,.4,z)});
+      [-.5,.5].forEach(d=>ronds.push([x+d,z,.5]));
+    };
+    [-1,1].forEach(s=>{
+      ratelier(208,s*18);ratelier(212,s*18);
+      tonneau(206,s*17.8);tonneau(206,s*16.8);caisse(206.2,s*9);caisse(206.2,s*8);
+      foin(207.5,s*13.5);
+    });
+
     // 4. barrières et robot
     for(let x=220.2;x<=228.6;x+=1.4)[6.35,11.65].forEach(z=>bloc(.14,.9,.14,BOIS,x,1.25,z));
     [6.35,11.65].forEach(z=>bloc(8.5,.12,.1,BOIS,224.4,1.6,z));
     [[6.3,7.7],[10.3,11.7]].forEach(([c,d])=>{bloc(.1,.12,d-c,BOIS,220.15,1.6,(c+d)/2);[c,d].forEach(z=>bloc(.14,.9,.14,BOIS,220.15,1.25,z))});
     const robot=groupe(226,.8,9);robot.rotation.y=-Math.PI/2;
-    bloc(.8,.8,.55,0x9aa4ad,0,1.1,0,robot);bloc(.65,.55,.55,0x7f8a94,0,1.85,0,robot);
-    [-.15,.15].forEach(x=>{bloc(.12,.1,.03,0xff3b30,x,1.9,.29,robot);bloc(.24,.7,.3,FER,x*1.5,.35,0,robot)});
-    const epee=groupe(-.55,1.4,0,robot),bouclier=groupe(.55,1,.25,robot);
-    bloc(.18,.18,.6,FER,0,0,.2,epee);bloc(.09,1.1,.09,0xd9dde2,0,.55,.5,epee);
-    bloc(.7,.85,.12,0x2f5f8f,0,0,0,bouclier);bloc(.2,.2,.05,OR,0,0,.08,bouclier);
+    // robot : même silhouette que les persos, en métal
+    const corpsR=habiller(FDPerso.creer({genre:'homme',tenue:{haut:'#2f5f8f'}}),h=>h==='e6a878'?0x8b959e:h==='2f5f8f'?0x46688c:0x3a3f47,60);
+    corpsR.scale.setScalar(1.3);robot.add(corpsR);
+    {const u=corpsR.userData,t=u.parties.tete,c=u.parties.corps;
+      bloc(.3,.075,.02,0x14171b,0,.01,.165,t);
+      [-.065,.065].forEach(x=>{bloc(.06,.035,.012,0xff3b30,x,.01,.182,t).material=new THREE.MeshBasicMaterial({color:0xff3b30})});
+      bloc(.022,.14,.022,0x3a3f47,0,.24,0,t);bloc(.055,.055,.055,OR,0,.32,0,t);
+      bloc(.09,.09,.03,0x66e0ff,0,1.06,.14,c).material=new THREE.MeshBasicMaterial({color:0x66e0ff});
+      u.bras.forEach(b=>bloc(.17,.1,.17,0x6d7680,0,.04,0,b));
+      u.genoux.forEach(g=>bloc(.1,.1,.06,OR,0,0,.07,g));
+    }
+    const epee=corpsR.userData.bras[0],bouclier=corpsR.userData.bras[1];
+    const lameR=groupe(0,0,0,corpsR.userData.mains[0]),ecu=groupe(0,0,.07,corpsR.userData.mains[1]);
+    bloc(.05,.05,.18,0x3a3f47,0,0,.02,lameR);bloc(.22,.05,.05,OR,0,0,.12,lameR);bloc(.07,.02,.7,0xd9dde2,0,0,.48,lameR);
+    bloc(.42,.52,.05,0x2f5f8f,0,.05,0,ecu);bloc(.12,.12,.03,OR,0,.05,.04,ecu);
     // 5. forge
     bloc(.6,.5,.6,BOIS,222.6,1.05,14.5);bloc(1.1,.3,.5,FER,222.6,1.45,14.5);ronds.push([222.6,14.5,.8]);
     bloc(1.6,1.3,1.6,0x6d5a52,227.6,1.45,17.4);bloc(.6,1.8,.6,0x6d5a52,227.6,3,17.4);bloc(.05,.6,.8,0x140c08,226.78,1.45,17.4);ronds.push([227.6,17.4,1.2]);
@@ -1379,23 +1165,30 @@ function creer(){
     });
     bloc(2,.15,1,BOIS,224.5,1.65,17.9);[-.85,.85].forEach(x=>bloc(.15,.8,.8,BOIS,224.5+x,1.2,17.9));ronds.push([224.5,17.9,1.1]);
     bloc(.5,.45,.4,0x8a6a44,224,1.95,17.9);bloc(.2,.15,.2,0x5a4128,224,2.25,17.9);bloc(.55,.55,.25,0x9aa4ad,225,2,17.9);
+    const ecart=z=>z<-2?z-6.5:z>4?z+3.5:z;
+    scene.children.slice(debutZones).forEach(m=>{if(!m.userData.fixe)m.position.z=ecart(m.position.z)});
+    plateaux.forEach(p=>{for(const i of [2,3,4])p[i]=ecart(p[i])});
+    ronds.forEach(r=>r[1]=ecart(r[1]));
     bloque=(x,z)=>ronds.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||Math.hypot(x-robot.position.x,z-robot.position.z)<.9||
       grilles.some(o=>!o.ouverte&&dansFosse(x,z)&&Math.abs(x-o.x)<.3);
     animerSalle=(t,dt,p)=>{
-      grilles.forEach(o=>{o.g.position.y+=((o.ouverte?-2.7:-1)-o.g.position.y)*.08;o.manche.rotation.z=o.ouverte?-.7:.7});
-      mobile.position.set(225.5+Math.sin(t/1300)*1.5,.8+Math.sin(t/700)*.7,-14.8+Math.sin(t/950)*2.2);
-      const pres=Math.hypot(p.x-227.5,p.z+6.3)<2.3&&p.y>.5;
-      arme.rotation.z=pres?.3+Math.max(0,Math.sin(t/130))*1.5:0;
+      grilles.forEach(o=>{o.g.position.y+=((o.ouverte?-4.4:-2)-o.g.position.y)*.08;o.manche.rotation.z=o.ouverte?-.7:.7});
+      mobile.position.set(225.5+Math.sin(t/1300)*1.5,.8+Math.sin(t/700)*.7,-21.3+Math.sin(t/950)*2.2);
+      const pres=Math.hypot(p.x-227.5,p.z+12.8)<2.3&&p.y>.5;
+      arme.rotation.x=pres?-1-Math.max(0,Math.sin(t/130))*1.4:-.3;
       // le robot ne s'active que si un joueur est dans sa zone
-      const actif=p.x>=220&&p.z>6.2&&p.z<11.8&&p.y>.5,r=robot.position;
-      const vx=(actif?p.x:226)-r.x,vz=(actif?p.z:9)-r.z,d=Math.hypot(vx,vz);
+      const actif=p.x>=220&&p.z>9.7&&p.z<15.3&&p.y>.5,r=robot.position;
+      const vx=(actif?p.x:226)-r.x,vz=(actif?p.z:12.5)-r.z,d=Math.hypot(vx,vz);
       if(d>(actif?1.7:.1)){
-        r.x=Math.max(221,Math.min(228,r.x+vx/d*1.6*dt));r.z=Math.max(7,Math.min(11,r.z+vz/d*1.6*dt));
+        r.x=Math.max(221,Math.min(228,r.x+vx/d*1.6*dt));r.z=Math.max(10.5,Math.min(14.5,r.z+vz/d*1.6*dt));
       }
       robot.rotation.y=actif?Math.atan2(vx,vz):-Math.PI/2;
       const phase=t%3000,garde=actif&&phase>1500;
-      epee.rotation.x=actif&&!garde&&d<2.4?Math.max(0,Math.sin(phase/120))*1.7:0;
-      bouclier.position.set(garde?0:.55,garde?1.2:1,garde?.55:.25);
+      const pas=d>(actif?1.7:.1)?Math.sin(t/150)*.5:0;
+      corpsR.userData.jambes.forEach((j,i)=>j.rotation.x=i?-pas:pas);
+      epee.rotation.x=actif&&!garde&&d<2.4?-1-Math.max(0,Math.sin(phase/120))*1.3:-.25;
+      bouclier.rotation.x=garde?-1.35:-.2;
+      FDPerso.plier(corpsR);
     };
   }
   // premier personnage (apparence provisoire)
@@ -1407,11 +1200,10 @@ function creer(){
   [-.18,.18].forEach(x=>bloc(.1,.14,.02,0x111111,x,1.34,.38,pnj));
   [-.15,.15].forEach(x=>bloc(.2,.4,.24,0x33281f,x,.2,0,pnj));
   // Le joueur local et les joueurs distants utilisent le même modèle 3D.
-  const genreLocal=window.__fdProfile?.genre||'homme';
-  const modeleInitial=FDPerso.creer({genre:genreLocal,...(window.__fdAppearance||{})});
+  const genreLocal=window.__fdGenre||'homme';
+  const modeleInitial=FDPerso.creer({genre:genreLocal});
   perso=modeleInitial;scene.add(perso);
-  jambes=perso.userData.jambes;window.__fdGenre=genreLocal;
-  if(window.__fdSetNameTag)window.__fdSetNameTag(perso,window.__fdProfile?.pseudo||'Joueur');
+  jambes=perso.userData.jambes;texteEssai();
   const el=rendu.domElement,doigts=new Map();let ecart=0;
   const distance=()=>{const [u,v]=[...doigts.values()];return Math.hypot(u.x-v.x,u.y-v.y)};
   el.onpointerdown=e=>{
@@ -1442,6 +1234,7 @@ function taille(){
 }
 addEventListener('resize',taille);
 
+let vitesse=0,foulee=0,ampleur=0;
 function boucle(t){
   const dt=Math.min((t-avant)/1000,.05);avant=t;
   if(cine){animerCine(t,dt);return}
@@ -1457,35 +1250,51 @@ function boucle(t){
     const spawn=(u,v)=>Math.abs(u)<=4.55&&v>=-6&&v<=6.55&&
       !(Math.abs(Math.abs(u)-3)<.95&&Math.abs(Math.abs(v)-4)<.85)&&!(Math.abs(Math.abs(u)-2.1)<.85&&Math.abs(v+5.2)<.85);
     const ecole=(u,v)=>{
-      const dedans=(u>=195.5&&u<=204.4&&Math.abs(v)<=6.45)||(ouverte&&u>204.4&&u<205.6&&Math.abs(v)<1.3)||(u>=205.6&&u<=228.5&&Math.abs(v)<=18.45);
+      const dedans=(u>=195.5&&u<=204.8&&Math.abs(v)<=6.45)||(ouverte&&u>204.4&&u<205.6&&Math.abs(v)<1.3)||(u>=205.6&&u<=228.5&&Math.abs(v)<=25.45);
       return dedans&&Math.hypot(u-pnj.position.x,v-pnj.position.z)>.8&&
         !tubes.some(([a,b])=>Math.hypot(u-a,v-b)<1.4||(Math.abs(u-a)<.6&&Math.abs(v-b+Math.sign(b)*1.3)<.35))&&
         !(Math.abs(u-200.7)<.75&&Math.abs(Math.abs(v)-4.6)<.75)&&!(Math.abs(u-196.8)<.8&&Math.abs(Math.abs(v)-2.1)<.8)&&!(u<196.2&&Math.abs(Math.abs(v)-2.2)<.8)&&
         !(ouverte&&u>204.9&&u<206.9&&Math.abs(Math.abs(v)-1.7)<.35)&&Math.abs(sol(u,v)-sol(q.x,q.z))<=.25&&!bloque(u,v);
     };
-    const libre=salle?ecole:spawn;
-    const u=q.x+x*3.5*dt;if(libre(u,q.z))q.x=u;
-    const w=q.z+z*3.5*dt;if(libre(q.x,w))q.z=w;
+    const zone=salle?ecole:spawn;
+    // le corps a une épaisseur : on teste aussi autour du centre contre les murs et les marches
+    const mur=salle?(u,v)=>((u>=195.5&&u<=204.8&&Math.abs(v)<=6.45)||(ouverte&&u>204.4&&u<205.6&&Math.abs(v)<1.3)||(u>=205.6&&u<=228.5&&Math.abs(v)<=25.45))&&Math.abs(sol(u,v)-sol(q.x,q.z))<=.25
+      :(u,v)=>Math.abs(u)<=4.55&&v>=-6&&v<=6.55;
+    const large=(u,v)=>[0,1,2,3,4,5,6,7].every(i=>mur(u+Math.cos(i*Math.PI/4)*.19,v+Math.sin(i*Math.PI/4)*.19));
+    const coince=!large(q.x,q.z);
+    const libre=(u,v)=>zone(u,v)&&(coince||large(u,v));
+    const m=Math.min(1,n),voulu=3.3*m;
+    vitesse+=(voulu-vitesse)*Math.min(1,dt*8);
+    const d=Math.hypot(x,z)||1;x/=d;z/=d;
+    const u=q.x+x*vitesse*dt;if(libre(u,q.z))q.x=u;
+    const w=q.z+z*vitesse*dt;if(libre(q.x,w))q.z=w;
     perso.rotation.y=Math.atan2(x,z);
   }
-  const pas=n>.15?Math.sin(t/90)*.6:0;
+  if(n<=.15)vitesse=0;
+  foulee+=dt*vitesse*4.2;
+  ampleur+=((vitesse?Math.min(.62,.18+vitesse*.14):0)-ampleur)*Math.min(1,dt*10);
+  perso.userData.course=0;
+  const pas=Math.sin(foulee)*ampleur;
   jambes[0].rotation.x=pas;jambes[1].rotation.x=-pas;
-  perso.userData.bras.forEach((b,i)=>b.rotation.x=i?pas:-pas);
-  if(window.FDPerso?.plier)FDPerso.plier(perso);
-  const p=perso.position,k=cam.aspect<1?1.45:1,champ=fps?75:50;
-  if(cam.fov!==champ){cam.fov=champ;cam.updateProjectionMatrix()}
-  perso.visible=!fps;
-  p.y=salle?sol(p.x,p.z):Math.hypot(p.x,p.z)<2.2?.28:Math.hypot(p.x/4.6,p.z/3.7)<1?.12:0;
+  perso.userData.bras.forEach((b,i)=>b.rotation.x=i?pas*.75:-pas*.75);
+  FDPerso.plier(perso);
+  // le genou plie quand la jambe revient vers l'avant
+  perso.userData.genoux.forEach((q,i)=>q.rotation.x=Math.max(0,(i?1:-1)*Math.cos(foulee))*ampleur*1.6);
+  const p=perso.position,k=cam.aspect<1?1.45:1,champ=fps?70:50;
+  const glisse=Math.min(1,dt*7);distVue+=((fps?0:dist)-distVue)*glisse;
+  if(Math.abs(cam.fov-champ)>.05){cam.fov+=(champ-cam.fov)*glisse;cam.updateProjectionMatrix()}
+  perso.visible=distVue*k>.55;
+  const hauteur=salle?sol(p.x,p.z):Math.hypot(p.x,p.z)<2.2?.28:Math.hypot(p.x/4.6,p.z/3.7)<1?.12:0;
+  // hauteur lissée : plus de secousses dans les escaliers (saut direct après un portail)
+  p.y=Math.abs(hauteur-p.y)>1.5?hauteur:p.y+(hauteur-p.y)*Math.min(1,dt*9);
   cam.rotation.set(regard,angle,0,'YXZ');
-  if(fps){
-    cam.position.set(p.x,1.3+p.y,p.z);
-  }else{
-    const d=dist*k,h=d*Math.cos(regard);
-    cam.position.set(p.x+Math.sin(angle)*h,p.y+Math.max(.3,1.1-d*Math.sin(regard)),p.z+Math.cos(angle)*h);
+  {
+    const d=distVue*k,h=d*Math.cos(regard),loin=Math.min(1,d/1.8),haut=Math.max(.3,1.3-d*Math.sin(regard));
+    cam.position.set(p.x+Math.sin(angle)*h,p.y+1.7+(haut-1.7)*loin,p.z+Math.cos(angle)*h);
   }
   const c=cam.position;
   // la caméra s'arrête devant le premier obstacle entre la tête et elle
-  if(!fps){
+  if(distVue*k>.3){
     if(!solides)listerSolides();
     c.y=Math.min(c.y,5.7);
     tete.set(p.x,1.3+p.y,p.z);vers.subVectors(c,tete);
@@ -1564,24 +1373,20 @@ addEventListener('keydown',e=>{if(!j.hidden){touches.add(e.code);if(e.code.start
 addEventListener('keyup',e=>touches.delete(e.code));
 addEventListener('blur',()=>touches.clear());
 
-function demarrerJeu(){
-  if(!profile){identityBox.hidden=false;pendingStart=true;return;}
+document.getElementById('jouer').onclick=()=>{
+  if(!profile){pendingStart=true;$id('identite').hidden=false;return}
+  $id('admin').hidden=true;$id('profil-badge').hidden=true;
   a.hidden=true;j.hidden=false;
-  tubeOptions.hidden=true;personnageBtn.hidden=false;
   try{
     if(!rendu)creer();
-    salle=0;passage=false;ouverte=false;parle=false;cine=null;tp=-1e9;eloigne=true;perso.position.set(0,0,0);perso.rotation.y=Math.PI;angle=0;regard=-.75;dist=5;fps=false;
+    salle=0;passage=false;ouverte=false;parle=false;cine=null;tp=-1e9;eloigne=true;perso.position.set(0,0,0);perso.rotation.y=Math.PI;angle=0;regard=-.75;dist=distVue=5;fps=false;
     avant=performance.now();anim=requestAnimationFrame(boucle);
   }catch(e){info.textContent='La 3D n’a pas pu se charger sur cet appareil.'}
-}
-document.getElementById('jouer').onclick=()=>{
-  if(!profile){pendingStart=true;identityBox.hidden=false;return;}
-  demarrerJeu();
 };
 document.getElementById('retour').onclick=()=>{
   if(window.__fdNet)window.__fdNet.leave();
   cancelAnimationFrame(anim);touches.clear();lacher();
-  j.hidden=true;a.hidden=false;
+  j.hidden=true;a.hidden=false;afficherProfil();
 };
 (()=>{
   const $=id=>document.getElementById(id),d=$('dessin'),c=$('feuille'),x=c.getContext('2d'),eff=$('effacer');
