@@ -1272,15 +1272,15 @@ const MAIN={
   ATTENTE_FIN:4         // sécurité : temps laissé aux joueurs pour confirmer la fin
 };
 const finEjection=i=>MAIN.LANCER+i*MAIN.DECALAGE+MAIN.VOL+MAIN.SOL+MAIN.RELEVE;
-// chaque salle : portail (x, z), sens de sortie, limites et obstacles ronds [x, z, rayon]
+// chaque salle : portail (x, z), sens de sortie, limites et obstacles ronds [x, z, rayon, 1 si la main peut passer par-dessus]
 const LIEUX=[
   {x:0,z:-6.92,cap:0,bords:[-4.3,4.3,-5.8,6.2],entree:[0,-1.5],vol:[[0,0,1.5]],
-    ronds:[[-3,-4,.95],[3,-4,.95],[-3,4,.95],[3,4,.95],[-2.1,-5.2,.8],[2.1,-5.2,.8]]},
+    ronds:[[-3,-4,.95],[3,-4,.95],[-3,4,.95],[3,4,.95],[-2.1,-5.2,.8,1],[2.1,-5.2,.8,1]]},
   {x:195.08,z:0,cap:Math.PI/2,bords:[195.8,204.4,-6.1,6.1],entree:[199,.6],vol:[],
-    ronds:[[198.6,-4.6,1.35],[202.8,-4.6,1.35],[198.6,4.6,1.35],[202.8,4.6,1.35],[200.7,-4.6,.75],[200.7,4.6,.75],[196.8,-2.1,.75],[196.8,2.1,.75],[200.5,-1.8,.8]]}
+    ronds:[[198.6,-4.6,1.35],[202.8,-4.6,1.35],[198.6,4.6,1.35],[202.8,4.6,1.35],[200.7,-4.6,.75,1],[200.7,4.6,.75,1],[196.8,-2.1,.75,1],[196.8,2.1,.75,1],[200.5,-1.8,.8,1]]}
 ];
 function creerMain(hasard=Math.random){
-  let numero=0,vus=new Set(),finis=new Set(),derniere=null,duree=0;
+  let numero=0,vus=new Set(),finis=new Set(),duree=0;
   const e={h:0,n:0,phase:'repos',t:0,salle:0,dest:0,x:0,y:0,z:0,cap:0,ferme:0,vitesse:0,cible:null,captifs:[],echappes:[],eligibles:[],lieux:{},reste:0};
   const L=()=>LIEUX[e.salle];
   const portee=(q,r)=>Math.hypot(q.x-L().x,q.z-L().z)<=r;
@@ -1308,14 +1308,15 @@ function creerMain(hasard=Math.random){
   // avance vers un point en contournant les obstacles
   function avancer(tx,tz,pas){
     let dx=tx-e.x,dz=tz-e.z;const l=Math.hypot(dx,dz);if(l<1e-4)return 0;dx/=l;dz/=l;
-    for(const [u,v,r] of L().ronds){
+    for(const [u,v,r,bas] of L().ronds){
+      if(bas)continue; // survolé
       const ox=u-e.x,oz=v-e.z,d=Math.hypot(ox,oz)||1e-3,face=(dx*ox+dz*oz)/d;
       if(d<r+.12&&face>0&&l>d*.5){
         const cote=(dx*oz-dz*ox)>=0?1:-1;dx=oz/d*cote;dz=-ox/d*cote;break;
       }
     }
     const k=Math.min(pas,l);e.x+=dx*k;e.z+=dz*k;
-    for(const [u,v,r] of L().ronds){const d=Math.hypot(e.x-u,e.z-v)||1e-3;if(d<r){e.x=u+(e.x-u)/d*r;e.z=v+(e.z-v)/d*r}}
+    for(const [u,v,r,bas] of L().ronds){const d=Math.hypot(e.x-u,e.z-v)||1e-3;if(!bas&&d<r){e.x=u+(e.x-u)/d*r;e.z=v+(e.z-v)/d*r}}
     return l;
   }
   // sous le lustre de la salle de départ, la main reste assez basse pour que les prisonniers ne le touchent pas
@@ -1323,6 +1324,8 @@ function creerMain(hasard=Math.random){
     if(e.salle===0&&Math.hypot(e.x,e.z)<2.4)y=Math.min(y,[2.4,2.4,1.9,1.5,1.5][e.captifs.length]);
     e.y+=Math.max(-pas,Math.min(pas,y-e.y));
   };
+  // hauteur pour survoler un brasero proche, prisonniers compris
+  const survol=y=>L().ronds.some(([u,v,r,bas])=>bas&&Math.hypot(e.x-u,e.z-v)<r+.75)?Math.max(y,e.captifs.length?3.9:3.1):y;
   const tourner=(cap,pas)=>{const d=Math.atan2(Math.sin(cap-e.cap),Math.cos(cap-e.cap));e.cap+=Math.max(-pas,Math.min(pas,d))};
   function terminer(){changer('recharge');e.captifs=[];e.cible=null;e.lieux={};e.vitesse=0;e.reste=MAIN.RECHARGE}
   function maj(dt,joueurs){
@@ -1335,7 +1338,7 @@ function creerMain(hasard=Math.random){
       });
       if(premier===null)return e;
       e.n=++numero;e.salle=joueurs.get(premier).salle;e.dest=MAIN.AUTRE_SALLE?1-e.salle:e.salle;
-      vus=new Set();finis=new Set();derniere=null;duree=0;
+      vus=new Set();finis=new Set();duree=0;
       e.captifs=[];e.echappes=[];e.cible=premier;e.cap=L().cap;e.ferme=0;e.y=1.9;
       e.x=L().x-Math.sin(e.cap)*1.7;e.z=L().z-Math.cos(e.cap)*1.7;changer('sortie');
     }
@@ -1363,33 +1366,31 @@ function creerMain(hasard=Math.random){
     }else if(e.phase==='chasse'){
       if(e.cible===null)plusProche();
       if(e.cible===null||e.captifs.length>=MAIN.CAPTURES_MAX||duree>MAIN.CHASSE_MAX){
-        // plus personne : la main fouille encore un instant l'endroit où sa proie a disparu, puis rentre
-        const fouille=derniere&&e.captifs.length<MAIN.CAPTURES_MAX&&duree<MAIN.CHASSE_MAX&&portee(e,MAIN.ZONE2-.6)&&e.reste<1.2;
-        e.cible=null;e.reste+=dt;e.ferme=Math.max(0,e.ferme-dt*3);
-        if(!fouille||avancer(derniere.x,derniere.z,e.vitesse*dt)<.3){e.reste=0;changer('retour')}
+        // plus personne dans la zone 2 : elle revient devant le portail, puis y rentre
+        e.cible=null;changer('retour');
       }else{
-        const q=joueurs.get(e.cible);derniere={x:q.x,z:q.z};e.reste=0;
+        const q=joueurs.get(e.cible);
         const l=Math.hypot(q.x-e.x,q.z-e.z);
         if(l>.02)avancer(q.x,q.z,e.vitesse*dt);
         const d=Math.hypot(q.x-e.x,q.z-e.z);
         if(d>.35)tourner(Math.atan2(q.x-e.x,q.z-e.z),dt*5);
-        const buste=(q.y||0)+1.3;versHauteur(d<1.9?buste:e.captifs.length?2.5:1.75,dt*3.2);
+        const buste=(q.y||0)+1.3;versHauteur(d<1.1?buste:survol(d<1.9?buste:e.captifs.length?2.5:1.75),dt*4.5);
         // les doigts ne se referment qu'à portée, et se rouvrent si la proie s'écarte
         const voulu=Math.max(0,Math.min(1,(MAIN.PORTEE-d)/(MAIN.PORTEE-MAIN.SAISIE)));
         e.ferme+=Math.max(-dt/MAIN.FERMETURE,Math.min(dt/MAIN.FERMETURE,voulu-e.ferme));
-        if(e.ferme>.97&&d<=MAIN.SAISIE&&Math.abs(e.y-buste)<.4){e.ferme=1;e.captifs.push(e.cible);e.cible=null;derniere=null;changer('levee')}
+        if(e.ferme>.97&&d<=MAIN.SAISIE&&Math.abs(e.y-buste)<.4){e.ferme=1;e.captifs.push(e.cible);e.cible=null;changer('levee')}
       }
     }else if(e.phase==='levee'){
       if(!e.captifs.length)changer('chasse');
-      else{e.ferme=1;versHauteur(2.75,dt*1.9);if(e.t>=MAIN.LEVEE)changer(e.captifs.length<MAIN.CAPTURES_MAX&&e.eligibles.length?'chasse':'retour')}
+      else{e.ferme=1;versHauteur(survol(2.75),dt*2.4);if(e.t>=MAIN.LEVEE)changer(e.captifs.length<MAIN.CAPTURES_MAX&&e.eligibles.length?'chasse':'retour')}
     }else if(e.phase==='retour'){
       const [ax,az]=[L().x+sx*2.2,L().z+sz*2.2],devant=(e.x-L().x)*sx+(e.z-L().z)*sz;
       const lateral=Math.abs((e.x-L().x)*sz-(e.z-L().z)*sx);
       e.ferme+=((e.captifs.length?1:.35)-e.ferme)*Math.min(1,dt*4);
-      tourner(L().cap,dt*2.5);versHauteur(2.3,dt*1.5);
+      tourner(L().cap,dt*2.5);versHauteur(lateral>.9?survol(2.3):2.3,dt*4);
       if(devant>2.3||lateral>.35)avancer(ax,az,e.vitesse*dt);
       else{const k=e.vitesse*dt;e.x-=sx*k+(e.x-L().x-sx*devant)*.2;e.z-=sz*k+(e.z-L().z-sz*devant)*.2}
-      if(devant<-1.7||e.t>12){if(e.captifs.length){choisirLieux(joueurs);changer('traversee')}else terminer()}
+      if(devant<-1.7||e.t>8){if(e.captifs.length){choisirLieux(joueurs);changer('traversee')}else terminer()}
     }else if(e.phase==='traversee'){
       if(!e.captifs.length)terminer();
       else if(e.t>=MAIN.TRAVERSEE)changer('ejection');
@@ -1414,7 +1415,7 @@ const demon=(()=>{
   const PLACES=[V(-.8,.5,-.16),V(.84,.55,-.24),V(0,.95,-.34)],PRISE=V();
   let g,doigts,crochets,bras,lumiere,ombre,tunnel,regles=creerMain();
   let tampon=[],decalage=Infinity,recu=0;           // états reçus du serveur
-  let e=null,moi='moi',captif=null,finiPour=0,tenus=new Map(),noeuds=null,secousse=0,erreurs=0;
+  let e=null,moi='moi',horloge=0,captif=null,finiPour=0,tenus=new Map(),noeuds=null,secousse=0,erreurs=0;
   const q1=new THREE.Quaternion(),v1=V(),v2=V(),euler=new THREE.Euler(0,0,0,'YXZ');
   const borne=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lisse=k=>(k=borne(k),k*k*(3-2*k)),mix=(a,b,k)=>a+(b-a)*k;
   const ecartAngle=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
@@ -1509,7 +1510,7 @@ const demon=(()=>{
     rendu.compile(scene,cam); // prépare la main d'avance : pas d'à-coup à sa première sortie
   }
 
-  // ---------- état : calculé ici en solo, reçu du serveur en salon
+  // ---------- état : calculé ici en solo ou par l'hôte du salon, reçu par les invités
   function recevoir(etat){
     if(!etat||typeof etat.h!=='number')return;
     const n=performance.now()/1000;recu=n;
@@ -1526,9 +1527,15 @@ const demon=(()=>{
       return regles.maj(dt,new Map([['moi',{x:p.x,y:p.y,z:p.z,salle,occupe:!!cine||passage}]]));
     }
     moi=reseau.id();
+    if(mode==='hote'){ // l'hôte arbitre pour tout le salon, avec les positions reçues
+      const p=perso.position,n=performance.now()/1000,js=new Map([[moi,{x:p.x,y:p.y,z:p.z,salle,occupe:!!cine||passage}]]);
+      reseau.distants.forEach((g,id)=>{const u=g.userData;js.set(id,{x:u.cible.x,y:u.cible.y,z:u.cible.z,salle:u.salle?1:0,occupe:!!u.occupe});regles.fini(id,u.finMain)});
+      const pas=Math.min(.2,Math.max(0,n-(horloge||n)));horloge=n;
+      return regles.maj(pas,js);
+    }
     const n=performance.now()/1000;
     if(!tampon.length||n-recu>4)return null; // serveur muet : on rend la main au joueur
-    const h=n-decalage-.12;let i=tampon.length-1;while(i>0&&tampon[i].h>h)i--;
+    const h=n-decalage-reseau.retard();let i=tampon.length-1;while(i>0&&tampon[i].h>h)i--;
     const a=tampon[i],b=tampon[i+1],r={...a,t:a.t+borne(h-a.h,0,.5)};
     if(b&&b.n===a.n){
       const vol=p=>p==='traversee'||p==='ejection';
@@ -1570,7 +1577,7 @@ const demon=(()=>{
       v2.set(0,0,0).addScaledVector(base,u*u*u).addScaledVector(c1,3*u*u*k).addScaledVector(c2,3*u*k*k).addScaledVector(poignet,k*k*k);
       const onde=Math.sin(k*Math.PI)*Math.min(1,l*.12);
       v2.y+=Math.sin(s*2.3-k*7)*.16*onde;v2.x+=Math.sin(s*1.7-k*5)*.2*onde*nz;v2.z+=Math.sin(s*1.7-k*5)*.2*onde*nx;
-      if(k>.08&&k<.97)for(const [a,b,r] of lieu.ronds){const d=Math.hypot(v2.x-a,v2.z-b)||.01,m=r+.32;if(d<m){v2.x=a+(v2.x-a)/d*m;v2.z=b+(v2.z-b)/d*m}}
+      if(k>.08&&k<.97)for(const [a,b,r,bas] of lieu.ronds){if(bas&&v2.y>2.5)continue;const d=Math.hypot(v2.x-a,v2.z-b)||.01,m=r+.32;if(d<m){v2.x=a+(v2.x-a)/d*m;v2.z=b+(v2.z-b)/d*m}}
       if(neuf||i===0||i===N)p.copy(v2);else p.lerp(v2,doux(mix(.45,.2,Math.sin(k*Math.PI)),dt));
     });
     bras.forEach((b,i)=>{
@@ -1632,7 +1639,7 @@ const demon=(()=>{
     captif=null;
   }
   function reinit(){
-    relacher();regles=creerMain();tampon=[];decalage=Infinity;e=null;finiPour=0;tenus.clear();secousse=0;noeuds=null;
+    relacher();regles=creerMain();tampon=[];decalage=Infinity;e=null;finiPour=0;tenus.clear();secousse=0;noeuds=null;horloge=0;
     if(g){g.visible=ombre.visible=tunnel.visible=false;bras.forEach(b=>b.visible=false);lumiere.intensity=0}
   }
 
@@ -1703,7 +1710,7 @@ const demon=(()=>{
       perso.userData.parties.tete.visible=true;
       angle=captif.angle=r.cap+.3+(Math.PI-.3)*tour;regard=captif.regard=-.35;fps=false;dist=distVue=captif.dist;
       placerCamera(v1.set(r.pivot.x,Math.max(r.y0,r.pivot.y-1.26),r.pivot.z).clone(),dt);perso.visible=true;
-      if(r.T>=r.duree){const L=r.L,s=e.dest;finiPour=e.n;reseau.mainFinie(e.n);regles.fini('moi',e.n);relacher(L,s,r.cap);tenus.delete(moi)}
+      if(r.T>=r.duree){const L=r.L,s=e.dest;finiPour=e.n;reseau.mainFinie(e.n);regles.fini(moi,e.n);relacher(L,s,r.cap);tenus.delete(moi)}
     }else{perso.visible=true;perso.userData.parties.tete.visible=false;camera(t,dt)}
     return true;
   }
@@ -1717,6 +1724,7 @@ const demon=(()=>{
   }
   return {
     modeler,recevoir,reinit,
+    etatHote:()=>reseau.mode()==='hote'?regles.etat:null,
     // en cas d'erreur pendant l'animation, le joueur retrouve toujours ses contrôles
     image(t,dt){try{return image(t,dt)}catch(err){if(erreurs++<3)console.error('Main démoniaque :',err);reinit();return false}},
     tient:id=>tenus.has(id)&&!!e&&e.captifs.includes(id),
@@ -2035,7 +2043,7 @@ const reseau=(()=>{
   const distants=new Map(),nombre=v=>Number.isFinite(v)?v:0;
   // sans serveur (Claude, GitHub Pages), on partage simplement le lien
   const lienSimple=location.protocol==='https:'&&!/claude/.test(location.hostname)?location.origin+location.pathname:'https://claude.ai/artifact/SLmQsV1NqJT1Y8j94c7Wpe';
-  let socket=null,salon=null,hote=false,dernierEnvoi=0,mainServeur=false;
+  let socket=null,salon=null,hote=false,dernierEnvoi=0,mainServeur=false,recuHote=-1e9,finMain=0;
   // demande au serveur s'il gère la main démoniaque (module main-demoniaque.js)
   function demanderMain(){mainServeur=false;demon.reinit();socket.emit('main:presence',{},rep=>{mainServeur=!!(salon&&rep&&rep.ok)})}
   function avatar(id,genre){
@@ -2048,7 +2056,7 @@ const reseau=(()=>{
     scene.add(g);distants.set(id,g);return g;
   }
   const enlever=id=>{if(distants.has(id)){retirer(distants.get(id));distants.delete(id)}};
-  function vider(){salon=null;hote=false;mainServeur=false;demon.reinit();[...distants.keys()].forEach(enlever)}
+  function vider(){salon=null;hote=false;mainServeur=false;recuHote=-1e9;finMain=0;demon.reinit();[...distants.keys()].forEach(enlever)}
   function afficher(link,texte){
     $('invitation').hidden=false;$('lien').value=link;$('inv-copier').textContent=texte;
     $('qr').textContent='';if(window.QRCode)new QRCode($('qr'),{text:link,width:200,height:200});
@@ -2064,7 +2072,9 @@ const reseau=(()=>{
       if(!state||!perso||!salon)return;
       const g=avatar(id,state.genre==='femme'?'femme':'homme'),u=g.userData;let visible=state.salle===salle;const nouveau=visible&&!g.visible&&!demon.tient(id);
       mettrePseudo(g,state.pseudo||'Joueur');
-      u.salle=state.salle;if(demon.tient(id))visible=g.visible; // tenu par la main : c'est elle qui le place
+      u.salle=state.salle;u.occupe=state.cinematic;u.versionMain=state.versionMain;u.finMain=state.finMain;
+      if(!hote&&!mainServeur&&state.main){recuHote=performance.now();demon.recevoir(state.main)}
+      if(demon.tient(id))visible=g.visible; // tenu par la main : c'est elle qui le place
       g.visible=visible;
       u.cible.set(nombre(state.x),nombre(state.y),nombre(state.z));u.cap=nombre(state.rotation);
       u.pose=[0,1].map(i=>nombre(state.legs&&state.legs[i])).concat([0,1].map(i=>nombre(state.arms&&state.arms[i])));
@@ -2103,16 +2113,20 @@ const reseau=(()=>{
   return {
     distants,quitter,
     id:()=>socket&&socket.id,
-    mode:()=>!salon?'solo':mainServeur?'serveur':'ancien',
-    mainFinie(n){if(salon&&mainServeur)socket.emit('main:fini',{n})},
+    // l'arbitre de la main : un module serveur s'il existe, sinon l'hôte du salon
+    // (tous doivent avoir une version du jeu qui la connaît, sinon le portail téléporte comme avant)
+    mode:()=>!salon?'solo':mainServeur?'serveur':hote?([...distants.values()].every(g=>g.userData.versionMain)?'hote':'ancien'):performance.now()-recuHote<4000?'serveur':'ancien',
+    retard:()=>mainServeur?.12:.2,
+    mainFinie(n){finMain=n;if(salon&&mainServeur)socket.emit('main:fini',{n})},
     // envoie sa position dix fois par seconde et fait glisser les autres joueurs vers la leur
     synchroniser(t,dt,pose){
-      if(salon&&t-dernierEnvoi>100){
+      if(salon&&t-dernierEnvoi>(hote&&demon.actif()?60:100)){
         dernierEnvoi=t;
         socket.emit('player:state',{
           x:perso.position.x,y:perso.position.y,z:perso.position.z,rotation:perso.rotation.y,salle,
           genre:genrePerso,pseudo:profile?profile.pseudo:'Joueur',
-          legs:pose.legs,arms:pose.arms,cinematic:!!pose.cinematic,walking:!!pose.walking
+          legs:pose.legs,arms:pose.arms,cinematic:!!pose.cinematic,walking:!!pose.walking,
+          versionMain:1,finMain,main:demon.etatHote()||undefined
         });
       }
       const k=doux(.38,dt);
