@@ -62,6 +62,17 @@ body:has(#dessin:not([hidden])) :is(#profil-badge,#admin){display:none}
 #agir{position:absolute;right:1.5rem;bottom:calc(var(--bas) + 3rem);touch-action:none;font-size:1.5rem}
 #flash{position:absolute;inset:0;background:radial-gradient(circle,#fff,#a040ff 40%,#14041f);opacity:0;pointer-events:none;transition:opacity .4s}
 
+#admin-bouton{position:absolute;left:.75rem;top:calc(var(--haut) + 4rem);font-size:1.1rem;padding:.3rem .8rem}
+body:has(#jeu:not([hidden])) #admin{top:calc(var(--haut) + 7rem)}
+/* chat multijoueur */
+#chat-bouton{position:absolute;right:.75rem;top:calc(var(--haut) + 4rem);font-size:1.1rem;padding:.3rem .8rem;z-index:3}
+#chat{position:absolute;right:.75rem;top:calc(var(--haut) + 7rem);width:min(19rem,calc(100% - 1.5rem));display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--rune);border-radius:10px;background:#141826e6;z-index:3;font-size:.95rem}
+#chat-liste{max-height:30vh;overflow-y:auto;touch-action:pan-y;overflow-wrap:anywhere}
+#chat-liste b{color:var(--rune)}
+#chat-ligne{display:flex;gap:6px}
+#chat-texte{flex:1;min-width:0;font:1rem Alegreya,Georgia,serif;padding:.4rem;border-radius:6px;border:1px solid var(--rune);background:var(--nuit);color:var(--os);user-select:text;-webkit-user-select:text}
+#chat-envoyer{font-size:1rem;padding:.2rem .6rem}
+
 /* dessin */
 #dessin,#plan{position:fixed;inset:0;display:flex;flex-direction:column;gap:8px;padding:calc(var(--haut) + 3.5rem) 8px calc(var(--bas) + 8px);background:var(--nuit)}
 #plan{z-index:4;padding-top:calc(var(--haut) + 8px)}
@@ -136,6 +147,12 @@ body:has(#dessin:not([hidden])) :is(#profil-badge,#admin){display:none}
   <div id="stick"><div id="boule"></div></div>
   <button id="agir" hidden>Interagir</button>
   <button id="essai">Perso : homme</button>
+  <button id="admin-bouton" type="button">Admin</button>
+  <button id="chat-bouton" type="button">Chat</button>
+  <div id="chat" hidden>
+    <div id="chat-liste" aria-live="polite"></div>
+    <div id="chat-ligne"><input id="chat-texte" maxlength="120" autocomplete="off" enterkeyhint="send" aria-label="Message" placeholder="Message…"><button id="chat-envoyer" type="button">Envoyer</button></div>
+  </div>
 </div>
 <div id="dessin" hidden>
   <button id="fermer">Retour</button>
@@ -470,13 +487,22 @@ const essai=$('essai');
 const texteEssai=()=>essai.textContent='Perso : '+genrePerso;
 try{essai.hidden=localStorage.getItem(ADMIN_KEY)!=='1'}catch(e){essai.hidden=true}
 texteEssai();
-$('profil-badge').onclick=()=>$('admin').hidden=!$('admin').hidden;
+function ouvrirAdmin(){
+  const ferme=$('admin').hidden;
+  $('admin').hidden=!ferme;$('modifier').hidden=!j.hidden; // l'identité se change seulement à l'accueil
+  $('admin-code').value='';$('admin-code').placeholder=essai.hidden?'Code':'Admin activé';
+}
+$('profil-badge').onclick=ouvrirAdmin;
+$('admin-bouton').onclick=e=>{ouvrirAdmin();e.currentTarget.blur()};
+$('admin-code').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('admin-ok').click()};
 $('profil-badge').onkeydown=e=>{if(e.key==='Enter')e.currentTarget.click()};
 $('admin-ok').onclick=()=>{
   const c=$('admin-code');
   if(c.value!==ADMIN_PIN){c.value='';c.placeholder='Incorrect';return}
-  try{localStorage.setItem(ADMIN_KEY,'1')}catch(e){}
-  essai.hidden=false;$('admin').hidden=true;c.value='';
+  const actif=essai.hidden;
+  try{localStorage.setItem(ADMIN_KEY,actif?'1':'0')}catch(e){}
+  essai.hidden=!actif;c.value='';c.placeholder=actif?'Admin activé':'Admin désactivé';
+  c.blur();
 };
 // remplace le modèle du joueur, au même endroit
 function changerPerso(genre){
@@ -838,6 +864,12 @@ function creer(){
   const tPaille=peindre('#b89a4e',g=>{
     for(let n=0;n<500;n++)trait(g,Math.random()*256,Math.random()*256,Math.random()*50-25,Math.random()*10-5,['#d8bc6caa','#8f7434aa','#c9aa58aa'][n%3],2);
   });
+  const tTapis=peindre('#7c2a2a',g=>{
+    for(let n=0;n<256;n+=6){trait(g,n,0,0,256,'#0002',2);trait(g,0,n,256,0,'#ffffff0c',2)}
+    for(let n=0;n<26;n++){g.fillStyle=['#a86a5630','#b98a6c28','#3d151540'][n%3];g.beginPath();g.ellipse(Math.random()*256,Math.random()*256,8+Math.random()*30,5+Math.random()*16,Math.random()*3,0,7);g.fill()}
+    for(let n=0;n<140;n++)trait(g,Math.random()*256,Math.random()*256,Math.random()*14-7,Math.random()*4-2,'#c9a98a66',1.5);
+    for(let n=0;n<7;n++){const x=Math.random()*240,y=Math.random()*240;g.fillStyle='#8a6a48';g.beginPath();g.moveTo(x,y);for(let m=1;m<7;m++)g.lineTo(x+Math.cos(m)*(4+Math.random()*9),y+Math.sin(m)*(3+Math.random()*7));g.fill()}
+  });
   const tToile=peindre('#8a5a3c',g=>{
     for(let n=0;n<256;n+=8){trait(g,n,0,0,256,'#0002',2);trait(g,0,n,256,0,'#fff1',2)}
     for(let n=0;n<30;n++)trait(g,Math.random()*256,Math.random()*256,Math.random()*40-20,Math.random()*10-5,'#d8c29a66',2);
@@ -931,7 +963,7 @@ function creer(){
   // grande salle : tapis, 4 plateaux en béton, fosse ovale et forge
   {
     const BETON=0x8f918c,BOIS=0x8a5a32,FER=0x3c3f46,OR=0xc9a24a,cx=221,cz=0,rx=7,rz=7,x0=cx-rx;
-    const plateaux=[[217,228.7,-18.6,-11,-14.8],[220,228.7,-9.6,-3,-6.3],[220,228.7,6.2,11.8,9],[220,228.7,13,18.6,15.8]];
+    const plateaux=[[217,228.7,-18.6,-11,-14.8],[220,228.7,-9.6,-3,-6.3],[218,228.7,4.9,15.1,10],[220,228.7,16.5,22.1,19.3]];
     const groupe=(x,y,z,parent=scene)=>{const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g};
     const dansFosse=(x,z)=>Math.hypot((x-cx)/rx,(z-cz)/rz)<1;
     sol=(x,z)=>{
@@ -950,15 +982,16 @@ function creer(){
     dallage.material.map.needsUpdate=true;
     dallage.material.map.repeat.set(.25,.25);
     dallage.rotation.x=-Math.PI/2;scene.add(dallage);
-    const paroi=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,48,1,true),new THREE.MeshLambertMaterial({map:(()=>{const t=tPierre.clone();t.repeat.set(11,.5);t.needsUpdate=true;return t})(),side:THREE.BackSide}));
+    const ouv=Math.asin(1.6/rx); // demi-angle de l'ouverture de la pièce
+    const paroi=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,48,1,true,Math.PI/2+ouv,Math.PI*2-2*ouv),new THREE.MeshLambertMaterial({map:(()=>{const t=tPierre.clone();t.repeat.set(11,.5);t.needsUpdate=true;return t})(),side:THREE.BackSide}));
     paroi.scale.set(rx,2,rz);paroi.position.set(cx,-1,cz);scene.add(paroi);
     const fond=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshLambertMaterial());couvrir(fond,tTerre,3.5,3.5);
     fond.scale.set(rx,rz,1);fond.rotation.x=-Math.PI/2;fond.position.set(cx,-2,cz);scene.add(fond);
     for(let i=1;i<10;i++)paver(bloc(.36,2-.2*i,1.8,0xffffff,x0+.36*(i-.5),-2+(2-.2*i)/2,cz),tPierre,1.5,.8,1.44);
     // tapis rouge bordé d'or
-    const tapis=(a,b,c,d)=>{bloc(b-a+.3,.012,d-c+.3,0x8a7440,(a+b)/2,.006,(c+d)/2);couvrir(bloc(b-a,.024,d-c,0x8c1f2b,(a+b)/2,.012,(c+d)/2),tToile,(b-a)/3,(d-c)/3)};
-    tapis(205.2,209,-1.1,1.1);tapis(209,211,-22.3,20.3);
-    [[215.4,-21.3],[218.4,-12.8],[x0-.2,cz],[218.4,12.5],[218.4,19.3]].forEach(([b,z])=>tapis(211,b,z-.9,z+.9));
+    const tapis=(a,b,c,d)=>{bloc(b-a+.3,.012,d-c+.3,0x76603a,(a+b)/2,.006,(c+d)/2);couvrir(bloc(b-a,.024,d-c,0xffffff,(a+b)/2,.012,(c+d)/2),tTapis,(b-a)/2.5,(d-c)/2.5)};
+    tapis(205.2,209,-1.1,1.1);tapis(209,211,-22.3,23.7);
+    [[215.4,-21.3],[218.4,-12.8],[x0-.2,cz],[216.6,13.5],[218.6,22.8]].forEach(([b,z])=>tapis(211,b,z-.9,z+.9));
     const debutZones=scene.children.length;
     plateaux.forEach(([a,b,c,d,m],n)=>{
       paver(bloc(b-a,.8,d-c,0xffffff,(a+b)/2,.4,(c+d)/2),tPierre,4,3.2);
@@ -974,17 +1007,44 @@ function creer(){
     // 1. tir à l'arc
     [[11.7,.2,222.85,-18.5],[11.7,.2,222.85,-11.1],[.2,7.2,228.58,-14.8]].forEach(([l,p,x,z])=>paver(bloc(l,2.4,p,0xffffff,x,2,z),tBois,3,4));
     bloc(.12,.02,7,0xf2f2f2,219.6,.81,-14.8);
-    const cible=(x,z,pied=true)=>{
+    const paille=new THREE.MeshLambertMaterial({map:tPaille});
+    const cible=(x,z,pied=true,h=1.3)=>{ // face tournée vers -x ; h = hauteur du centre
       const g=groupe(x,.8,z);
-      if(pied){bloc(.12,1,.12,BOIS,.1,.5,0,g);ronds.push([x,z,.55])}
-      [[.55,0xf2f2f2],[.37,0xc92f2f],[.19,0xffd83a]].forEach(([r,c],i)=>{
-        const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.12,20),new THREE.MeshLambertMaterial({color:c}));
-        m.rotation.z=Math.PI/2;m.position.set(-.02*i,1.3,0);g.add(m);
+      const disque=(r,e,mat,dx,dy=0,dz=0)=>{
+        const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,e,24),typeof mat==='number'?new THREE.MeshLambertMaterial({color:mat}):mat);
+        m.rotation.z=Math.PI/2;m.position.set(dx,h+dy,dz);g.add(m);return m;
+      };
+      disque(.6,.22,paille,.09);
+      [.02,.16].forEach(dx=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.6,.035,6,24),new THREE.MeshLambertMaterial({color:0x6b4a2c}));t.rotation.y=Math.PI/2;t.position.set(dx,h,0);g.add(t)});
+      [[.54,0xf2efe4],[.43,0x26262b],[.32,0x2f6fb5],[.21,0xc92f2f],[.1,0xffd83a]].forEach(([r,c],n)=>disque(r,.02,c,-.025-n*.008));
+      disque(.022,.02,0x26262b,-.066);
+      // deux flèches plantées, avec leur empennage
+      [[.17,.12,.12],[-.2,-.06,-.08]].forEach(([dy,dz,pente])=>{
+        const f=groupe(-.05,h+dy,dz,g);f.rotation.z=pente;
+        bloc(.5,.025,.025,0x8a5a32,-.23,0,0,f);
+        bloc(.14,.11,.008,0xc92f2f,-.41,0,0,f);bloc(.14,.008,.11,0xf2efe4,-.41,0,0,f);
       });
+      if(pied){ // chevalet à trois pieds
+        [-1,1].forEach(c=>{bloc(.1,h+.2,.1,BOIS,.24,(h+.1)/2,c*.34,g).rotation.x=-c*.22});
+        bloc(.09,h+.2,.09,BOIS,.55,h/2,0,g).rotation.z=.3;
+        bloc(.12,.09,.8,0x4a3120,.21,h-.58,0,g);
+        ronds.push([x,z,.55]);
+      }
       return g;
     };
-    cible(223,-17);cible(223,-12.6);cible(227.8,-16.3);cible(227.8,-13.3);
+    cible(223,-17);cible(223,-12.6);
+    // au fond : sur des bottes de foin, une plus haute que l'autre
+    [[-16.3,2],[-13.3,1]].forEach(([z,n])=>{
+      for(let k=0;k<n;k++){
+        paver(bloc(.9,.6,1.4-k*.12,0xffffff,227.8,1.1+k*.6,z),tPaille,1.2,1.2);
+        [-.35,.35].forEach(d=>bloc(.92,.62,.07,0x6b4a2c,227.8,1.1+k*.6,z+d));
+      }
+      cible(227.68,z,false,n*.6+.6);
+      [-.35,.35].forEach(d=>ronds.push([227.8,z+d,.65]));
+    });
     const mobile=cible(225.5,-14.8,false);mobile.userData.anime=true;
+    // collision de la cible mobile
+    const touche=(x,z)=>Math.abs(x-mobile.position.x-.05)<.45&&Math.abs(z-mobile.position.z)<.85;
     // la cible mobile pend à une corde, accrochée à un chariot sous le plafond
     const corde=bloc(.03,1,.03,0x6b4a2c,0,0,0,mobile),chariot=bloc(.3,.14,.3,FER,0,0,0,mobile);
     // 2. mannequins
@@ -1029,18 +1089,7 @@ function creer(){
     const lame=groupe(0,0,0,soldat.userData.mains[1]);
     bloc(.05,.05,.2,0x4a3120,0,0,.02,lame);bloc(.24,.05,.05,OR,0,0,.13,lame);bloc(.07,.02,.8,0xd9dde2,0,0,.55,lame);
 
-    // 3. fosse : deux grilles et leurs leviers
-    const grille=(x,demi,zLevier,xLevier)=>{
-      const g=groupe(x,-2,0),o={g,x,ouverte:false};g.userData.anime=true;
-      for(let z=cz-demi;z<=cz+demi;z+=.4)bloc(.1,2.2,.1,FER,0,1.1,z,g);
-      bloc(.12,.12,demi*2,FER,0,2.2,cz,g);
-      bloc(.3,.5,.3,FER,xLevier,-1.75,zLevier);
-      o.manche=groupe(xLevier,-1.5,zLevier);o.manche.userData.anime=true;ronds.push([xLevier,zLevier,.4]);bloc(.09,.7,.09,BOIS,0,.35,0,o.manche);bloc(.18,.18,.18,0xc92f2f,0,.7,0,o.manche);
-      objets.push({x:xLevier,z:zLevier,r:1.4,nom:()=>o.ouverte?'Fermer la grille':'Ouvrir la grille',faire:()=>{
-        const q=perso.position;if(o.ouverte&&Math.abs(q.x-x)<.5)return;o.ouverte=!o.ouverte}});
-      return o;
-    };
-    const grilles=[grille(219.3,6.6,cz+1.5,218.6),grille(226.2,4.5,cz+2,225.6)];
+    // 3. fosse : cage, porte devant l'escalier et pièce du futur monstre
     // cage en arc de cercle au-dessus de la fosse, ouverte côté escaliers
     const debutCage=scene.children.length;
     const fer=new THREE.MeshPhongMaterial({color:0x3a3633,specular:0x665a4a,shininess:25});
@@ -1060,6 +1109,42 @@ function creer(){
       if(libreEsc(b)){const m=(a+b)/2,l=bloc(.45,.18,rx*(b-a)+.05,0x8d7b63,cx+Math.cos(m)*(rx+.12),.09,cz+Math.sin(m)*(rz+.12));l.rotation.y=-m}
     }
     const moyeu=new THREE.Mesh(new THREE.TorusGeometry(.55,.1,8,20),fer);moyeu.rotation.x=Math.PI/2;moyeu.position.set(cx,4.4,cz);scene.add(moyeu);
+    // porte grillagée devant l'escalier : deux battants courbes qui glissent le long de la cage
+    let porteOuverte=false;
+    const A=Math.PI/16,H=.36; // écart entre deux arceaux, hauteur de la porte (2,6 m)
+    const battantsCage=[[14,16,1],[16,18,-1]].map(([de,a,sens])=>{
+      const g=groupe(cx,0,cz),dedans=groupe(-cx,0,-cz,g);g.userData.anime=true;g.scale.set(1.015,1,1.015);
+      const barre=(courbe,r)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(courbe,12,r,6),fer);m.userData.passe=true;dedans.add(m)};
+      const bas=angle=>{const c=arc(angle);return new THREE.CatmullRomCurve3([0,1,2,3,4,5,6].map(n=>c.getPoint(H*n/6)))};
+      for(let i=de;i<=a;i+=.5)barre(bas(i*A),i===de||i===a?.075:.045);
+      for(let i=de;i<a;i+=.5)[.015,.12,.24,H].forEach(t=>barre(new THREE.LineCurve3(arc(i*A).getPoint(t),arc((i+.5)*A).getPoint(t)),.04));
+      return {g,sens};
+    });
+    // au-dessus de la porte, la cage est refermée par des barreaux fixes
+    [15,16,17].forEach(i=>{const c=arc(i*A);tube(new THREE.CatmullRomCurve3([0,1,2,3,4,5,6,7,8].map(n=>c.getPoint(H+(1-H)*n/8))),.045)});
+    for(let i=14;i<18;i++)[H+.03,.55,.8].forEach(t=>tube(new THREE.LineCurve3(arc(i*A).getPoint(t),arc((i+1)*A).getPoint(t)),.035));
+    const dansPorte=(x,z)=>{const d=Math.hypot(x-cx,z-cz);return x<cx&&Math.abs(z-cz)<2.8&&d>rx-.3&&d<rx+.55};
+    objets.push({x:x0,z:cz,r:1.9,si:p=>p.y>-1,nom:()=>porteOuverte?'Fermer la porte':'Ouvrir la porte',
+      faire:()=>{if(porteOuverte&&dansPorte(perso.position.x,perso.position.z))return;porteOuverte=!porteOuverte}});
+    // petite pièce creusée en face de l'escalier (futur monstre d'entraînement)
+    const xg=cx+rx*Math.cos(ouv),xf=xg+2.4,xm=(xg+xf)/2;
+    const mur=(l,h,pr,x,y,z)=>couvrir(bloc(l,h,pr,0xffffff,x,y,z),tPierre,Math.max(l,pr)/4,h/4);
+    couvrir(bloc(xf-xg,.1,3.4,0xffffff,xm,-2.05,cz),tTerre,.8,1);
+    mur(xf-xg,.12,3.4,xm,-.08,cz);mur(.2,2,3.6,xf+.1,-1,cz);
+    [-1,1].forEach(c=>mur(xf-xg,2,.2,xm,-1,cz+c*1.7));
+    const linteau=new THREE.Mesh(new THREE.CylinderGeometry(rx,rx,.3,12,1,true,Math.PI/2-ouv,2*ouv),new THREE.MeshLambertMaterial({color:0x6b655a,side:THREE.DoubleSide}));
+    linteau.position.set(cx,-.15,cz);scene.add(linteau);
+    // sa grille (comme le dessin : 4 colonnes et une traverse), elle descend dans le sol
+    let grilleOuverte=false;
+    const grille=groupe(xg,-2,cz);grille.userData.anime=true;
+    for(let n=-2;n<=2;n++)bloc(.1,1.7,.1,FER,0,.85,n*.78,grille);
+    [.06,.9,1.68].forEach(y=>bloc(.12,.1,3.22,FER,0,y,0,grille));
+    // levier sur le mur, à droite de la grille
+    const zl=cz+2.3,xl=cx+Math.sqrt(rx*rx-2.3*2.3);
+    bloc(.22,.6,.4,FER,xl-.08,-1.05,zl);
+    const manche=groupe(xl-.22,-1.05,zl);manche.userData.anime=true;manche.rotation.z=.6;
+    bloc(.09,.6,.09,BOIS,0,.3,0,manche);bloc(.17,.17,.17,0xc92f2f,0,.6,0,manche);
+    objets.push({x:xl-.4,z:zl,r:1.6,si:p=>p.y<-1,nom:()=>grilleOuverte?'Fermer la grille':'Ouvrir la grille',faire:()=>{grilleOuverte=!grilleOuverte}});
     scene.children.slice(debutCage).forEach(m=>m.userData.fixe=true); // la grille reste autour de la fosse
 
     // coffres devant chaque zone
@@ -1068,7 +1153,7 @@ function creer(){
       planches(bloc(.6,.45,.9,0xffffff,x,.23,z),1,1);planches(bloc(.64,.2,.94,0xffffff,x,.55,z),1,.8);
       [-.28,.28].forEach(d=>bloc(.66,.68,.08,FER,x,.34,z+d));bloc(.05,.16,.14,OR,x-.34,.45,z);ronds.push([x,z,.65]);
     };
-    [[214.9,-12.9],[217.9,-4.4],[217.9,10.9],[217.9,17.5],[213.2,3.8]].forEach(([x,z])=>coffre(x,z));
+    [[214.9,-12.9],[217.9,-4.4],[215.5,7.6],[217.9,21],[213.2,3.5]].forEach(([x,z])=>coffre(x,z));
     // décor du vieux terrain : tonneaux, caisses, foin, râteliers d'armes
     const tonneau=(x,z)=>{
       const m=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1,10),new THREE.MeshLambertMaterial({map:tBois,color:new THREE.Color(1.15,1.1,1.05)}));
@@ -1089,10 +1174,10 @@ function creer(){
     });
 
     // 4. barrières et robot
-    for(let x=220.2;x<=228.6;x+=1.4)[6.35,11.65].forEach(z=>bloc(.14,.9,.14,BOIS,x,1.25,z));
-    [6.35,11.65].forEach(z=>bloc(8.5,.12,.1,BOIS,224.4,1.6,z));
-    [[6.3,7.7],[10.3,11.7]].forEach(([c,d])=>{bloc(.1,.12,d-c,BOIS,220.15,1.6,(c+d)/2);[c,d].forEach(z=>bloc(.14,.9,.14,BOIS,220.15,1.25,z))});
-    const robot=groupe(226,.8,9);robot.userData.anime=true;robot.rotation.y=-Math.PI/2;
+    for(let i=0;i<=8;i++)[5.05,14.95].forEach(z=>bloc(.14,.9,.14,BOIS,218.2+i*1.3,1.25,z));
+    [5.05,14.95].forEach(z=>bloc(10.5,.12,.1,BOIS,223.4,1.6,z));
+    [[5.05,8.7],[11.3,14.95]].forEach(([c,d])=>{bloc(.1,.12,d-c,BOIS,218.15,1.6,(c+d)/2);[c,d].forEach(z=>bloc(.14,.9,.14,BOIS,218.15,1.25,z))});
+    const robot=groupe(225,.8,10);robot.userData.anime=true;robot.rotation.y=-Math.PI/2;
     // robot : même silhouette que les persos, en métal
     const corpsR=habiller(FDPerso.creer({genre:'homme',tenue:{haut:'#2f5f8f'}}),h=>h==='e6a878'?0x8b959e:h==='2f5f8f'?0x46688c:0x3a3f47,60);
     corpsR.scale.setScalar(1.3);robot.add(corpsR);
@@ -1109,18 +1194,61 @@ function creer(){
     bloc(.05,.05,.18,0x3a3f47,0,0,.02,lameR);bloc(.22,.05,.05,OR,0,0,.12,lameR);bloc(.07,.02,.7,0xd9dde2,0,0,.48,lameR);
     bloc(.42,.52,.05,0x2f5f8f,0,.05,0,ecu);bloc(.12,.12,.03,OR,0,.05,.04,ecu);
     // 5. forge
-    bloc(.6,.5,.6,BOIS,222.6,1.05,14.5);bloc(1.1,.3,.5,FER,222.6,1.45,14.5);ronds.push([222.6,14.5,.8]);
-    [[1.6,1.3,1.45],[.6,3.9,4.05]].forEach(([l,h,y])=>paver(bloc(l,h,l,0xffffff,227.6,y,17.4),tPierre,1.6,1.3).material.color.setHex(0xb39a90));bloc(.05,.6,.8,0x140c08,226.78,1.45,17.4);ronds.push([227.6,17.4,1.2]);
+    bloc(.6,.5,.6,BOIS,222.6,1.05,18);bloc(1.1,.3,.5,FER,222.6,1.45,18);ronds.push([222.6,18,.8]);
+    [[1.6,1.3,1.45],[.6,3.9,4.05]].forEach(([l,h,y])=>paver(bloc(l,h,l,0xffffff,227.6,y,20.9),tPierre,1.6,1.3).material.color.setHex(0xb39a90));bloc(.05,.6,.8,0x140c08,226.78,1.45,20.9);ronds.push([227.6,20.9,1.2]);
     [[-.2,.2,0xff4a12],[.15,.14,0xffd83a]].forEach(([dz,r,c])=>{
       const geo=new THREE.ConeGeometry(r,.45,6);geo.translate(0,.22,0);
-      const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.85}));m.position.set(226.65,1.18,17.4+dz);scene.add(m);flammes.push(m);
+      const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.85}));m.position.set(226.65,1.18,20.9+dz);scene.add(m);flammes.push(m);
     });
-    bloc(2,.15,1,BOIS,224.5,1.65,17.9);[-.85,.85].forEach(x=>bloc(.15,.8,.8,BOIS,224.5+x,1.2,17.9));ronds.push([224.5,17.9,1.1]);
-    bloc(.5,.45,.4,0x8a6a44,224,1.95,17.9);bloc(.2,.15,.2,0x5a4128,224,2.25,17.9);bloc(.55,.55,.25,0x9aa4ad,225,2,17.9);
+    bloc(2,.15,1,BOIS,224.5,1.65,21.4);[-.85,.85].forEach(x=>bloc(.15,.8,.8,BOIS,224.5+x,1.2,21.4));ronds.push([224.5,21.4,1.1]);
+    bloc(.5,.45,.4,0x8a6a44,224,1.95,21.4);bloc(.2,.15,.2,0x5a4128,224,2.25,21.4);bloc(.55,.55,.25,0x9aa4ad,225,2,21.4);
     const ecart=z=>z<-2?z-6.5:z>4?z+3.5:z;
     scene.children.slice(debutZones).forEach(m=>{if(!m.userData.fixe)m.position.z=ecart(m.position.z)});
     plateaux.forEach(p=>{for(const i of [2,3,4])p[i]=ecart(p[i])});
     ronds.forEach(r=>r[1]=ecart(r[1]));
+    { // décor d'entraînement, en positions définitives (après l'écartement des zones)
+      const CUIR=0x6e4526,ACIER=0x8d9298,USE=0x6b6660;
+      const cyl=(r1,r2,h,c,x,y,z,g)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);g.add(m);return m};
+      // mannequins en armure d'entraînement
+      const armure=(x,z,face,plastron)=>{
+        const g=mannequin(x,z);g.position.y=0;g.rotation.y=face;
+        cyl(.37,.29,.62,plastron,0,1.42,0,g).scale.z=.8;
+        bloc(.08,.5,.03,CUIR,-.14,1.44,.3,g).rotation.z=-.4;bloc(.6,.09,.5,CUIR,0,1.08,0,g);
+        [-1,1].forEach(c=>{cyl(.17,.2,.16,plastron,c*.42,1.68,0,g);bloc(.16,.2,.2,CUIR,c*.62,1.6,0,g)});
+        cyl(.26,.27,.2,ACIER,0,2.2,0,g);cyl(.06,.26,.16,ACIER,0,2.38,0,g);bloc(.05,.16,.05,USE,0,2.1,.26,g);
+      };
+      armure(213.3,17.2,-Math.PI/2,ACIER);armure(213.3,19.6,-Math.PI/2,CUIR);armure(206,-5.5,Math.PI/2,USE);
+      // cibles usées posées contre les murs
+      [[209.8,-25.4,0],[214.3,-25.4,0],[205.8,23.5,Math.PI/2]].forEach(([x,z,tourne],n)=>{
+        const g=cible(x,z,false,.6);g.position.y=0;g.rotation.y=tourne?Math.PI:Math.PI/2;
+        g.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.multiplyScalar(.68)}});
+        [[.2,.15,.7],[-.18,-.2,-.5],[-.05,.3,1.9]].slice(0,2+n%2).forEach(([dy,dz,a])=>{bloc(.012,.34,.035,0x1d140c,-.085,.6+dy,dz,g).rotation.x=a});
+        ronds.push([x,z,.7]);
+      });
+      // sacs de frappe sur potence
+      [[213.2,-16],[213.2,-18.4]].forEach(([x,z])=>{
+        bloc(.8,.12,.8,0x4a3120,x,.06,z);bloc(.14,2.7,.14,BOIS,x,1.35,z);bloc(.14,.14,.9,BOIS,x,2.66,z+.38);
+        bloc(.03,.5,.03,0x3a2a1a,x,2.38,z+.75);
+        cyl(.3,.26,1.1,CUIR,x,1.6,z+.75,scene);[1.2,2].forEach(y=>cyl(.31,.31,.07,0x3a2414,x,y,z+.75,scene));
+        ronds.push([x,z,.55],[x,z+.75,.4]);
+      });
+      // boucliers et épées en bois accrochés aux murs
+      const panoplie=(x,z,tourne,teinte)=>{
+        const g=groupe(x,2.3,z);g.rotation.y=tourne; // +z du groupe = vers la salle
+        [-.75,.75].forEach(a=>{const e=groupe(0,0,.04,g);e.rotation.z=a;bloc(.09,1.3,.04,0xb08955,0,.1,0,e);bloc(.3,.07,.06,0x4a3120,0,-.42,0,e)});
+        cyl(.44,.44,.07,teinte,0,0,.1,g).rotation.x=Math.PI/2;cyl(.12,.12,.08,ACIER,0,0,.15,g).rotation.x=Math.PI/2;
+        const t=new THREE.Mesh(new THREE.TorusGeometry(.44,.035,6,24),new THREE.MeshLambertMaterial({color:FER}));t.position.z=.14;g.add(t);
+      };
+      [-10,-6.5,6.5,10].forEach((z,n)=>panoplie(205.24,z,Math.PI/2,n%2?0x7a2f28:0x2f5f8f));
+      [210,214].forEach((x,n)=>{panoplie(x,-25.84,0,n?0x7a2f28:0x46603a);panoplie(x,25.84,Math.PI,n?0x46603a:0x2f5f8f)});
+      // bancs, seaux et tonneaux d'épées en bois
+      [-7.5,7.5].forEach(z=>{bloc(.55,.1,2,BOIS,205.7,.5,z);[-.8,.8].forEach(d=>bloc(.45,.45,.12,0x4a3120,205.7,.23,z+d));[-.6,0,.6].forEach(d=>ronds.push([205.7,z+d,.45]))});
+      [[206,4.2],[215.8,24.9]].forEach(([x,z])=>{cyl(.24,.19,.4,0x8a5a32,x,.2,z,scene);cyl(.21,.21,.02,0x3f78a8,x,.4,z,scene);cyl(.25,.25,.04,FER,x,.3,z,scene);ronds.push([x,z,.4])});
+      [[212.8,24.6],[212.8,-23.2]].forEach(([x,z])=>{
+        tonneau(x,z);
+        [[-.15,-.1,.18],[.12,.08,-.15],[0,.16,.05],[.16,-.14,-.28]].forEach(([u,v,a])=>{const e=groupe(x+u,1.25,z+v);e.rotation.z=a;bloc(.08,.9,.04,0xb08955,0,0,0,e);bloc(.26,.06,.06,0x4a3120,0,.2,0,e);bloc(.06,.22,.06,CUIR,0,.33,0,e)});
+      });
+    }
     // barrières et panneaux : on ne marche plus dedans
     const [tir,,arene]=plateaux,dans=([a,b,c,d],x,z)=>x>=a&&x<=b&&z>=c&&z<=d;
     const barriere=(x,z)=>(dans(tir,x,z)&&(z<tir[2]+.5||z>tir[3]-.5||x>228.1))||
@@ -1128,18 +1256,21 @@ function creer(){
     // rebord de pierre et pied de la cage, sauf devant l'escalier
     const rebord=(x,z)=>!dansFosse(x,z)&&Math.hypot(x-cx,z-cz)<rx+.55&&!(x<cx&&Math.abs(z-cz)<1.1);
     bloque=(x,z)=>barriere(x,z)||rebord(x,z)||ronds.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||Math.hypot(x-robot.position.x,z-robot.position.z)<.9||
-      grilles.some(o=>!o.ouverte&&dansFosse(x,z)&&Math.abs(x-o.x)<.3);
+      touche(x,z)||(!porteOuverte&&dansPorte(x,z))||(x>xg-.3&&x<xf&&Math.abs(z-cz)<1.7); // la pièce est réservée au monstre
     animerSalle=(t,dt,p)=>{
-      grilles.forEach(o=>{o.g.position.y+=((o.ouverte?-4.4:-2)-o.g.position.y)*doux(.08,dt);o.manche.rotation.z=o.ouverte?-.7:.7});
+      battantsCage.forEach(({g,sens})=>g.rotation.y+=((porteOuverte?sens*Math.PI/8:0)-g.rotation.y)*doux(.08,dt));
+      grille.position.y+=((grilleOuverte?-3.8:-2)-grille.position.y)*doux(.08,dt);manche.rotation.z+=((grilleOuverte?2.3:.6)-manche.rotation.z)*doux(.15,dt);
       mobile.position.set(225.5+Math.sin(t/1300)*1.5,.8+Math.sin(t/700)*.7,-21.3+Math.sin(t/950)*2.2);
+      // si la cible arrive sur le joueur, elle le pousse au lieu de le traverser
+      if(p.y>.5&&!demon.captif()&&touche(p.x,p.z)){const mx=mobile.position.x+.05;p.x=mx+(p.x<mx?-.46:.46)}
       const plafondCible=5.88-mobile.position.y;chariot.position.y=plafondCible;corde.scale.y=plafondCible-1.8;corde.position.y=(plafondCible+1.8)/2;
       const pres=Math.hypot(p.x-227.5,p.z+12.8)<2.3&&p.y>.5;
       arme.rotation.x=pres?-1-Math.max(0,Math.sin(t/130))*1.4:-.3;
       // le robot ne s'active que si un joueur est dans sa zone
-      const actif=p.x>=220&&p.z>9.7&&p.z<15.3&&p.y>.5,r=robot.position;
-      const vx=(actif?p.x:226)-r.x,vz=(actif?p.z:12.5)-r.z,d=Math.hypot(vx,vz);
+      const actif=p.x>=218.3&&p.z>8.4&&p.z<18.6&&p.y>.5,r=robot.position;
+      const vx=(actif?p.x:225)-r.x,vz=(actif?p.z:13.5)-r.z,d=Math.hypot(vx,vz);
       if(d>(actif?1.7:.1)){
-        r.x=Math.max(221,Math.min(228,r.x+vx/d*1.6*dt));r.z=Math.max(10.5,Math.min(14.5,r.z+vz/d*1.6*dt));
+        r.x=Math.max(219.3,Math.min(228,r.x+vx/d*1.6*dt));r.z=Math.max(9.4,Math.min(17.6,r.z+vz/d*1.6*dt));
       }
       robot.rotation.y=actif?Math.atan2(vx,vz):-Math.PI/2;
       const phase=t%3000,garde=actif&&phase>1500;
@@ -1261,7 +1392,7 @@ const MAIN={
   ZONE1:3.4,            // rayon de déclenchement autour du portail
   ZONE2:8.5,            // limite de chasse (2,5 fois la zone 1)
   VITESSE_JOUEUR:3.3,
-  VITESSES:[1.1,1,.9,.8], // selon le nombre de joueurs déjà capturés
+  VITESSES:[1.25,1.15,1.05,.95], // selon le nombre de joueurs déjà capturés
   CAPTURES_MAX:4,
   AUTRE_SALLE:true,     // true : éjection dans l'autre salle ; false : retour dans la même salle
   RECHARGE:10,          // secondes, après la toute fin des cinématiques
@@ -1634,7 +1765,7 @@ const demon=(()=>{
     if(!L){s=captif.passe?captif.dest:captif.salle;L=captif.lieu&&captif.passe?captif.lieu:{x:LIEUX[s].entree[0],z:LIEUX[s].entree[1]};cap=LIEUX[s].cap}
     salle=s;perso.position.set(L.x,auSol(s,L.x,L.z),L.z);perso.rotation.set(0,cap,0,'XYZ');
     perso.userData.parties.tete.visible=true;perso.visible=true;
-    angle=cap+Math.PI;regard=-.35;fps=false;dist=distVue=captif.dist;
+    angle=cap+Math.PI;fps=captif.fps;regard=fps?0:-.35;dist=captif.dist;distVue=fps?0:dist;
     vitesse=ampleur=0;parle=false;passage=false;flash.style.opacity=0;tunnel.visible=false;
     captif=null;
   }
@@ -1657,11 +1788,40 @@ const demon=(()=>{
     }else if(e.phase==='retour'){const P=LIEUX[e.salle];cap=P.cap+Math.PI;haut=.02;vif=.06;c.lx*=1-doux(.03,dt)}
     else if(e.phase==='traversee'){cap=0;haut=-.42+.3*lisse(e.t/2);vif=e.t<.1?1:.1}
     c.cap+=ecartAngle(cap,c.cap)*doux(vif,dt);c.haut+=(haut-c.haut)*doux(vif,dt);
+    if(!c.fps&&e.phase==='traversee'){
+      // traversée en 3e personne : dans l'axe du dos du joueur, un peu au-dessus,
+      // pour voir la main, l'arrière de la tête et le vortex (reste dans le tunnel, rayon 3.6)
+      const h=g.position,champ=cam.aspect<1?70:55;
+      perso.userData.parties.tete.visible=true;
+      cam.position.set(h.x,h.y+2.1,h.z-2);cam.lookAt(h.x,h.y+.75,h.z+.6);
+      // la lumière de la main passe côté caméra, sinon on ne voit qu'une silhouette noire
+      lumiere.position.set(h.x,h.y+2.2,h.z-1.6);lumiere.intensity=2.2;
+      if(cam.fov!==champ){cam.fov=champ;cam.updateProjectionMatrix()}
+      return;
+    }
+    if(!c.fps){
+      // Caméra dédiée : ne jamais appeler placerCamera ici, car cette fonction
+      // remet le personnage à la hauteur du sol. Pendant la capture, il reste
+      // suspendu dans la main et seule la caméra doit se déplacer.
+      perso.userData.parties.tete.visible=true;
+      placerCameraCapture(perso.position,dt);
+      return;
+    }
+    perso.userData.parties.tete.visible=false;
     const force=e.phase==='traversee'?1.6:1;
     cam.position.copy(oeil);cam.position.y+=Math.sin(s*3.1)*.014*force;cam.position.x+=Math.sin(s*2.3)*.01*force;
     // caméra : 0 regarde vers -z, d'où le demi-tour
     cam.rotation.set(c.haut+c.ly+Math.sin(s*1.9)*.012*force,c.cap+Math.PI+c.lx+Math.sin(s*1.3)*.014*force,Math.sin(s*1.1)*.018*force,'YXZ');
     if(Math.abs(cam.fov-74)>.05){cam.fov+=(74-cam.fov)*doux(.15,dt);cam.updateProjectionMatrix()}
+  }
+
+  // lancer en 1re personne : la caméra est dans les yeux du personnage et suit toutes ses rotations
+  const demiTour=new THREE.Quaternion(0,1,0,0); // le perso regarde vers +z, la caméra vers -z
+  function vueLancer(){
+    perso.userData.parties.tete.visible=false;
+    cam.position.set(0,1.8,.14).applyQuaternion(perso.quaternion).add(perso.position);
+    cam.quaternion.copy(perso.quaternion).multiply(demiTour);
+    if(cam.fov!==74){cam.fov=74;cam.updateProjectionMatrix()}
   }
 
   // appelée à chaque image ; répond true quand le joueur local est capturé
@@ -1672,7 +1832,7 @@ const demon=(()=>{
     const traverse=e.phase==='traversee',ejecte=e.phase==='ejection',iMoi=e.captifs.indexOf(moi);
     // début de ma capture
     if(iMoi>=0&&!captif&&finiPour!==e.n){
-      captif={n:e.n,salle:e.salle,dest:e.dest,passe:false,lieu:null,angle,regard,lx:0,ly:0,cap:angle+Math.PI,haut:regard,dist:fps?5:dist};
+      captif={n:e.n,salle:e.salle,dest:e.dest,passe:false,lieu:null,angle,regard,fps, lx:0,ly:0,cap:angle+Math.PI,haut:regard,dist};
       cible=null;agir.hidden=true;parle=false;info.textContent='';lacher();cine=null;
     }
     if(captif&&(captif.n!==e.n||iMoi<0))relacher();
@@ -1707,9 +1867,10 @@ const demon=(()=>{
     flash.style.opacity=(e.phase==='retour'&&devant<.75)||(traverse&&(e.t<.12||e.t>MAIN.TRAVERSEE-.3))||(ejecte&&e.t<.12)?1:0;
     if(ejecte&&moiPose){
       const r=moiPose,tour=lisse((r.T-MAIN.VOL*.9)/(r.duree-MAIN.VOL*.9));
-      perso.userData.parties.tete.visible=true;
-      angle=captif.angle=r.cap+.3+(Math.PI-.3)*tour;regard=captif.regard=-.35;fps=false;dist=distVue=captif.dist;
-      placerCamera(v1.set(r.pivot.x,Math.max(r.y0,r.pivot.y-1.26),r.pivot.z).clone(),dt);perso.visible=true;
+      angle=captif.angle=r.cap+.3+(Math.PI-.3)*tour;regard=captif.regard=captif.fps?0:-.35;fps=captif.fps;dist=distVue=captif.dist;
+      if(fps)vueLancer();
+      else{perso.userData.parties.tete.visible=true;placerCameraCapture(v1.set(r.pivot.x,Math.max(r.y0,r.pivot.y-1.26),r.pivot.z),dt)}
+      perso.visible=true;
       if(r.T>=r.duree){const L=r.L,s=e.dest;finiPour=e.n;reseau.mainFinie(e.n);regles.fini(moi,e.n);relacher(L,s,r.cap);tenus.delete(moi)}
     }else{perso.visible=true;perso.userData.parties.tete.visible=false;camera(t,dt)}
     return true;
@@ -1754,7 +1915,8 @@ function placerCamera(p,dt){
   cam.rotation.set(regard,angle,0,'YXZ');
   {
     const d=distVue*k,h=d*Math.cos(regard),loin=Math.min(1,d/1.8),haut=Math.max(.3,1.3-d*Math.sin(regard));
-    cam.position.set(p.x+Math.sin(angle)*h,p.y+1.7+(haut-1.7)*loin,p.z+Math.cos(angle)*h);
+    const viseTete=.38*Math.max(0,Math.min(1,(2.5-distVue)/1.4));
+    cam.position.set(p.x+Math.sin(angle)*h,p.y+1.7+viseTete+(haut-1.7)*loin,p.z+Math.cos(angle)*h);
   }
   const c=cam.position;
   // la caméra s'arrête devant le premier obstacle entre la tête et elle
@@ -1766,6 +1928,26 @@ function placerCamera(p,dt){
     if(choc){const d=Math.max(.05,choc.distance-.3);c.copy(tete).addScaledVector(vers,d);if(d<.8)perso.visible=false}
   }
 }
+// Caméra de troisième personne pendant une capture : suit le personnage tenu
+// sans modifier sa position (contrairement à placerCamera, qui le recale au sol).
+function placerCameraCapture(p,dt){
+  const k=cam.aspect<1?1.45:1,glisse=Math.min(1,dt*7);
+  distVue+=((dist)-distVue)*glisse;
+  if(Math.abs(cam.fov-50)>.05){cam.fov+=(50-cam.fov)*glisse;cam.updateProjectionMatrix()}
+  cam.rotation.set(regard,angle,0,'YXZ');
+  const d=distVue*k,h=d*Math.cos(regard),loin=Math.min(1,d/1.8),haut=Math.max(.3,1.3-d*Math.sin(regard));
+  cam.position.set(p.x+Math.sin(angle)*h,p.y+1.7+(haut-1.7)*loin,p.z+Math.cos(angle)*h);
+  // Même collision caméra que la vue normale, mais sans déplacer le personnage.
+  const c=cam.position;
+  if(d>.3){
+    c.y=Math.min(c.y,5.7);
+    tete.set(p.x,p.y+1.3,p.z);vers.subVectors(c,tete);
+    const long=vers.length();vers.normalize();rayon.set(tete,vers);rayon.far=long+.3;
+    const choc=rayon.intersectObjects(solides,false)[0];
+    if(choc){const recul=Math.max(.05,choc.distance-.3);c.copy(tete).addScaledVector(vers,recul)}
+  }
+}
+
 // portes, animations de la grande salle, lumière et ciel
 function animerDecor(t,dt,p){
   if(salle){
@@ -1844,7 +2026,7 @@ function boucle(t){
     if(Math.hypot(dx,dz)<3){const e=Math.atan2(dx,dz)-pnj.rotation.y;pnj.rotation.y+=Math.atan2(Math.sin(e),Math.cos(e))*doux(.12,dt);if(parle)texte='Inconnu : « Ah, un nouveau. Bienvenue à l’entraînement ! »'}
     else parle=false;
     let proche=1;
-    objets.forEach(o=>{const d=Math.hypot(p.x-o.x,p.z-o.z)/o.r;if(d<proche){proche=d;cible=o}});
+    objets.forEach(o=>{if(o.si&&!o.si(p))return;const d=Math.hypot(p.x-o.x,p.z-o.z)/o.r;if(d<proche){proche=d;cible=o}});
     if(cible&&demon.actif()&&demon.ici()&&cible.nom()==='Monter')cible=null; // pas de cachette dans les tubes pendant la chasse
   }
   agir.hidden=!cible;
@@ -1901,7 +2083,7 @@ $('jouer').onclick=()=>{
 $('retour').onclick=()=>{
   reseau.quitter();passage=false;flash.style.opacity=0;
   cancelAnimationFrame(anim);touches.clear();lacher();
-  j.hidden=true;a.hidden=false;afficherProfil();
+  j.hidden=true;a.hidden=false;$('admin').hidden=true;afficherProfil();
 };
 (()=>{
   const d=$('dessin'),c=$('feuille'),x=c.getContext('2d'),eff=$('effacer');
@@ -2056,7 +2238,40 @@ const reseau=(()=>{
     scene.add(g);distants.set(id,g);return g;
   }
   const enlever=id=>{if(distants.has(id)){retirer(distants.get(id));distants.delete(id)}};
-  function vider(){salon=null;hote=false;mainServeur=false;recuHote=-1e9;finMain=0;demon.reinit();[...distants.keys()].forEach(enlever)}
+  // chat : les derniers messages voyagent avec la position, le serveur n'a rien de spécial à faire
+  let envois=[],numeroChat=0;
+  const liste=$('chat-liste'),saisie=$('chat-texte'),boutonChat=$('chat-bouton');
+  function ecrire(nom,texte){
+    const ligne=document.createElement('div'),qui=document.createElement('b');
+    if(nom){qui.textContent=nom+' : ';ligne.append(qui)}
+    ligne.append(texte);liste.append(ligne);
+    while(liste.children.length>50)liste.firstChild.remove();
+    liste.scrollTop=liste.scrollHeight;
+  }
+  function envoyer(){
+    const texte=saisie.value.trim().slice(0,120);if(!texte)return;
+    if(!salon){ecrire('','Le chat marche seulement en multijoueur.');return}
+    numeroChat=Math.max(numeroChat+1,Date.now());
+    envois.push({n:numeroChat,texte,a:performance.now()});envois=envois.slice(-5);
+    ecrire(profile?profile.pseudo:'Moi',texte);saisie.value='';
+  }
+  function recevoirChat(u,nom,messages){
+    if(!Array.isArray(messages))return;
+    messages.slice(-5).forEach(m=>{
+      if(!m||!(m.n>(u.dernierChat||0))||typeof m.texte!=='string')return;
+      u.dernierChat=m.n;ecrire(String(nom).slice(0,18),m.texte.slice(0,120));
+      if($('chat').hidden)boutonChat.textContent='Chat •';
+    });
+  }
+  boutonChat.onclick=()=>{
+    $('chat').hidden=!$('chat').hidden;boutonChat.textContent='Chat';boutonChat.blur();
+    liste.scrollTop=liste.scrollHeight;
+  };
+  $('chat-envoyer').onclick=envoyer;
+  // on écrit sans faire marcher le perso ni activer « Interagir »
+  saisie.onfocus=()=>{touches.clear();lacher()};
+  saisie.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing)envoyer()};
+  function vider(){envois=[];liste.textContent='';$('chat').hidden=true;boutonChat.textContent='Chat';salon=null;hote=false;mainServeur=false;recuHote=-1e9;finMain=0;demon.reinit();[...distants.keys()].forEach(enlever)}
   function afficher(link,texte){
     $('invitation').hidden=false;$('lien').value=link;$('inv-copier').textContent=texte;
     $('qr').textContent='';if(window.QRCode)new QRCode($('qr'),{text:link,width:200,height:200});
@@ -2072,6 +2287,7 @@ const reseau=(()=>{
       if(!state||!perso||!salon)return;
       const g=avatar(id,state.genre==='femme'?'femme':'homme'),u=g.userData;let visible=state.salle===salle;const nouveau=visible&&!g.visible&&!demon.tient(id);
       mettrePseudo(g,state.pseudo||'Joueur');
+      recevoirChat(u,state.pseudo||'Joueur',state.chat);
       u.salle=state.salle;u.occupe=state.cinematic;u.versionMain=state.versionMain;u.finMain=state.finMain;
       if(!hote&&!mainServeur&&state.main){recuHote=performance.now();demon.recevoir(state.main)}
       if(demon.tient(id))visible=g.visible; // tenu par la main : c'est elle qui le place
@@ -2126,7 +2342,8 @@ const reseau=(()=>{
           x:perso.position.x,y:perso.position.y,z:perso.position.z,rotation:perso.rotation.y,salle,
           genre:genrePerso,pseudo:profile?profile.pseudo:'Joueur',
           legs:pose.legs,arms:pose.arms,cinematic:!!pose.cinematic,walking:!!pose.walking,
-          versionMain:1,finMain,main:demon.etatHote()||undefined
+          versionMain:1,finMain,main:demon.etatHote()||undefined,
+          chat:envois.filter(m=>t-m.a<8000).map(({n,texte})=>({n,texte}))
         });
       }
       const k=doux(.38,dt);
