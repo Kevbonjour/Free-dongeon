@@ -59,7 +59,16 @@ body:has(#dessin:not([hidden])) :is(#profil-badge,#admin){display:none}
 #stick{position:absolute;left:1.5rem;bottom:calc(var(--bas) + 1.5rem);width:120px;height:120px;border-radius:50%;border:2px solid var(--rune);background:#6fd6c822;touch-action:none}
 #boule{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:var(--rune);pointer-events:none}
 #essai{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--haut) + .8rem);font-size:1rem;white-space:nowrap}
+#vol{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--haut) + 4rem);font-size:1rem;white-space:nowrap}
+#niveau{z-index:30}
+#niveau h2{font:2.2rem "Pirata One",Georgia,serif}
+#niveau button{width:min(100%,18rem);flex-shrink:0}
+#fantome{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--haut) + 7rem);font-size:1.1rem;padding:.3rem .8rem;white-space:nowrap}
+#monter,#descendre{position:absolute;right:1.5rem;font-size:1.1rem;padding:.5rem .8rem;touch-action:none;-webkit-touch-callout:none}
+#monter{bottom:calc(var(--bas) + 11.5rem)}
+#descendre{bottom:calc(var(--bas) + 8rem)}
 #agir{position:absolute;right:1.5rem;bottom:calc(var(--bas) + 3rem);touch-action:none;font-size:1.5rem}
+#courir{position:absolute;right:1.5rem;bottom:calc(var(--bas) + 8rem);font-size:1.2rem;touch-action:none;-webkit-touch-callout:none}
 #flash{position:absolute;inset:0;background:radial-gradient(circle,#fff,#a040ff 40%,#14041f);opacity:0;pointer-events:none;transition:opacity .4s}
 
 #admin-bouton{position:absolute;left:.75rem;top:calc(var(--haut) + 4rem);font-size:1.1rem;padding:.3rem .8rem}
@@ -143,10 +152,23 @@ body:has(#jeu:not([hidden])) #admin{top:calc(var(--haut) + 7rem)}
 <div id="jeu" hidden>
   <div id="flash"></div>
   <p id="info"></p>
+  <div id="niveau" class="fenetre" hidden role="dialog" aria-labelledby="niveau-titre">
+    <h2 id="niveau-titre">Niveau du robot</h2>
+    <button type="button" data-niveau="0" style="background:#2563b0">Entraînement ✓</button>
+    <button type="button" data-niveau="1" style="background:#2e7d46">Normal</button>
+    <button type="button" data-niveau="2" style="background:#b85c12">Difficile</button>
+    <p id="niveau-info" aria-live="polite"></p>
+    <button type="button" id="niveau-fermer">Fermer</button>
+  </div>
   <button id="retour">Retour</button>
   <div id="stick"><div id="boule"></div></div>
   <button id="agir" hidden>Interagir</button>
+  <button id="courir" type="button" aria-pressed="false">Courir : non</button>
   <button id="essai">Perso : homme</button>
+  <button id="vol" type="button" hidden>Voler</button>
+  <button id="fantome" type="button" hidden>Invisible : non</button>
+  <button id="monter" type="button" hidden>Monter ▲</button>
+  <button id="descendre" type="button" hidden>Descendre ▼</button>
   <button id="admin-bouton" type="button">Admin</button>
   <button id="chat-bouton" type="button">Chat</button>
   <div id="chat" hidden>
@@ -203,8 +225,8 @@ p.onclick=()=>{
 };
 document.addEventListener('fullscreenchange',()=>{p.textContent=document.fullscreenElement?'Quitter':'Plein écran'});
 const info=$('info'),stick=$('stick'),boule=$('boule');
-let rendu,scene,cam,perso,jambes,anim,avant=0,sx=0,sy=0,angle=0,regard=-.75,dist=5,distVue=5,fps=false,vortex,flammes=[],salle=0,passage=false,pnj;
-const tubes=[[198.6,-4.6],[202.8,-4.6],[198.6,4.6],[202.8,4.6]],
+let rendu,scene,cam,perso,jambes,anim,avant=0,sx=0,sy=0,angle=0,regard=-.75,dist=3.8,distVue=3.8,fps=false,vortex,flammes=[],salle=0,passage=false,pnj;
+const tubes=[[198.6,-5.1],[202.8,-5.1],[198.6,5.1],[202.8,5.1]],
   noirFond=new THREE.Color(0x000000),ciel=new THREE.Color(0x9fd0f5);
 let hemi,portes,ouverte=false,parle=false,cible=null,tp=-1e9,eloigne=true,bulles=[],solides;
 const rayon=new THREE.Raycaster(),tete=new THREE.Vector3(),vers=new THREE.Vector3();
@@ -234,8 +256,36 @@ const objets=[
   {x:200.5,z:-1.8,r:2,nom:()=>'Parler',faire:()=>{parle=true}},
   {x:205,z:0,r:2.6,nom:()=>ouverte?'Fermer':'Ouvrir',faire:()=>{const q=perso.position;if(!ouverte||!(q.x>204.8&&q.x<207.2&&Math.abs(q.z)<2.1))ouverte=!ouverte}}
 ];
+// flammes des torches et des bougies, et lumières qui vacillent
+const feux=[],lueurs=[];
+let texHalo;
+function feu(x,y,z,s){
+  if(!texHalo){
+    const c=document.createElement('canvas');c.width=c.height=64;
+    const d=c.getContext('2d'),f=d.createRadialGradient(32,32,0,32,32,32);
+    f.addColorStop(0,'rgba(255,170,60,.55)');f.addColorStop(1,'rgba(255,100,0,0)');
+    d.fillStyle=f;d.fillRect(0,0,64,64);texHalo=new THREE.CanvasTexture(c);
+  }
+  [[.11,.42,0xff4a0a,.5],[.075,.3,0xff9a1f,.75],[.04,.17,0xffedb0,.95]].forEach(([r,h,c,o])=>{
+    const profil=[[0,-.04],[.75,0],[1,.18],[.7,.45],[.3,.75],[0,1]].map(([u,v])=>new THREE.Vector2(u*r*s,v*h*s));
+    const m=new THREE.Mesh(new THREE.LatheGeometry(profil,10),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,blending:THREE.AdditiveBlending}));
+    m.position.set(x,y,z);scene.add(m);feux.push(m);
+  });
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:texHalo,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  halo.position.set(x,y+.12*s,z);halo.scale.setScalar(.9*s);scene.add(halo);
+}
+function piece(geo,mat,x,y,z,parent){
+  const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);(parent||scene).add(m);return m;
+}
 // bulles, flammes et vortex
 function ambiance(t){
+  for(let n=gerbes.length-1;n>=0;n--){
+    const g=gerbes[n],k=(performance.now()-g.debut)/1100;
+    if(k>=1){scene.remove(g.m);g.m.material.dispose();gerbes.splice(n,1);continue}
+    const e=1-(1-k)*(1-k);
+    g.m.position.set(g.x+g.dx*e,g.y+Math.sin(k*Math.PI)*g.h-k*.3,g.z+g.dz*e);g.m.material.opacity=.9*(1-k);
+  }
+  lueurs.forEach(([l,base],n)=>{l.intensity=base*(1+Math.sin(t/110+n*3)*.07+Math.sin(t/43+n*5)*.05)});
   vortex.rotation=-t*.0007;
   bulles.forEach(b=>b.position.y=.25+(b.userData.depart+t*.00025)%3.2);
   flammes.forEach((m,n)=>{m.scale.y=1+Math.sin(t/90+n*2)*.18+Math.sin(t/47+n)*.1;m.rotation.y=t/400+n});
@@ -245,65 +295,162 @@ const doux=(part,dt)=>1-Math.pow(1-part,dt*60);
 // cinématique des tubes : monter l'échelle puis plonger
 let cine=null;
 function surPlongeon(){info.textContent='Création du personnage : bientôt disponible.'} // à brancher sur l'interface de création
-tubes.forEach(([x,z])=>objets.push({x,z:z-Math.sign(z)*1.9,r:1.1,nom:()=>'Monter',faire:()=>{
+tubes.forEach(([x,z])=>objets.push({x,z:z-Math.sign(z)*2.8,r:1.1,nom:()=>'Monter',faire:()=>{
   cine={x,z,s:Math.sign(z),t:0,depart:perso.position.clone(),fini:false};
   cible=null;parle=false;touches.clear();lacher();agir.hidden=true;info.textContent='';
 }}));
 function sortirTube(){cine.sortie=true;cine.t=0}
+function poserCine(pose,penche,tetex){
+  const u=perso.userData;
+  pose.forEach(([ep,co,ecart,cu,ge],i)=>{
+    u.bras[i].rotation.set(ep,0,(i?1:-1)*ecart);u.coudes[i].rotation.x=co;
+    u.jambes[i].rotation.set(cu,0,0);u.genoux[i].rotation.x=ge;
+  });
+  perso.rotation.order='YXZ';perso.rotation.x=penche;
+  const h=perso.getObjectByName('tete');if(h)h.rotation.x=tetex;
+}
+// plie un bras ou une jambe pour que la main ou le pied arrive sur la prise (0-1 : pieds, 2-3 : mains)
+function viser(n,cible){
+  const u=perso.userData,pied=n<2,i=n%2,racine=(pied?u.jambes:u.bras)[i],milieu=(pied?u.genoux:u.coudes)[i];
+  const L1=pied?.32:.25,L2=pied?.33:.27,v=perso.worldToLocal(cible).sub(racine.position);
+  const d=Math.max(.15,Math.min(L1+L2-.001,v.length()));
+  const pli=Math.PI-Math.acos(Math.max(-1,Math.min(1,(L1*L1+L2*L2-d*d)/(2*L1*L2)))),a=pied?pli:-pli;
+  milieu.rotation.x=a;
+  // repère du membre : sa direction, puis le côté vers lequel pointe le genou ou le coude
+  const repere=(dir,cote)=>{
+    const e=dir.clone().normalize(),f=cote.clone().addScaledVector(e,-cote.dot(e)).normalize();
+    return new THREE.Matrix4().makeBasis(e,f,new THREE.Vector3().crossVectors(e,f));
+  };
+  const avant=repere(new THREE.Vector3(0,-L1-L2*Math.cos(a),-L2*Math.sin(a)),new THREE.Vector3(0,0,pied?1:-1));
+  const apres=repere(v,pied?new THREE.Vector3((i?1:-1)*(perso.position.y>.05?1.6:.25),0,.5):new THREE.Vector3((i?1:-1),-.35,-.3));
+  racine.quaternion.setFromRotationMatrix(apres.multiply(avant.transpose()));
+}
+function poserRepos(){
+  if(!perso)return;
+  poserCine([[0,-.12,.13,0,0],[0,-.12,.13,0,0]],0,0);perso.rotation.order='XYZ';
+}
+// gerbe de bulles à l'entrée dans le liquide
+const gerbes=[];
+function eclabousser(x,y,z){
+  const geo=new THREE.SphereGeometry(.05,6,5);
+  for(let n=0;n<30;n++){
+    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xcfffe0,transparent:true,opacity:.9})),u=Math.random()*7,r=.15+Math.random()*.5;
+    m.position.set(x,y,z);scene.add(m);
+    gerbes.push({m,x,y,z,dx:Math.cos(u)*r,dz:Math.sin(u)*r,h:Math.random()*.7-.3,debut:performance.now()});
+  }
+}
 function animerCine(t,dt){
   cine.t+=dt;
   vitesse=ampleur=0;
   const {x,z,s,depart}=cine,q=perso.position,T=cine.t;
   const part=(debut,duree)=>Math.max(0,Math.min(1,(T-debut)/duree));
-  const pied=s*2.9,face=s>0?0:Math.PI;
-  let bras=0,jambe=0;
-  if(cine.sortie){ // même chemin à l'envers
-    if(T<1.4){ // remonte dans le liquide
-      const k=part(0,1.4);q.set(x,.9+2.8*k*k*(3-2*k),z);perso.rotation.y=face+Math.PI;
-      bras=-2.8*k;jambe=Math.sin(T*10)*.4;
-    }else if(T<2.4){ // revient sur l'échelle en se retournant
-      const k=part(1.4,1);q.set(x,3.7+Math.sin(k*Math.PI)*.55,z+(pied-z)*k);
-      perso.rotation.y=face+Math.PI*(1-k);bras=-2.8;jambe=-.7*Math.sin(k*Math.PI);
-    }else if(T<4.9){ // descend
-      q.set(x,3.7*(1-part(2.4,2.5)),pied);perso.rotation.y=face;
-      jambe=Math.sin(T*9)*.6;bras=-2.5+Math.sin(T*9)*.4;
-    }else if(T<5.5){ // se tourne
-      q.set(x,0,pied);perso.rotation.y=face+Math.PI*part(4.9,.6);
+  const doucement=k=>k*k*(3-2*k),mix=(a,b,k)=>a+(b-a)*k;
+  const face=s>0?0:Math.PI;
+  // pose : [épaule, coude, écart du bras, cuisse, genou] pour chaque côté
+  let pose=[[0,-.12,.13,0,0],[0,-.12,.13,0,0]],penche=0,tetex=0;
+  const marche=()=>{const a=Math.sin(T*10)*.55;pose=[1,-1].map(c=>[-a*c*.75,-.3,.13,a*c,Math.max(0,-c*Math.cos(T*10))*.9])};
+  // échelle : un barreau à la fois, main et pied opposés
+  const grimpe=h=>{
+    const n=h/.4,r=Math.floor(n),ns=r+doucement(n-r),a=.5+.5*Math.cos(Math.PI*ns);
+    q.set(x+(a-.5)*.07,ns*.4,pied);perso.rotation.y=face;
+    pose=[a,1-a].map(v=>[mix(-1.75,-2.75,v),mix(-1.15,-.2,v),.08,mix(-1.15,-.15,v),mix(.2,1.6,1-v)]);
+    pose[0][3]=mix(-.15,-1.15,1-a);pose[1][3]=mix(-.15,-1.15,a);
+    pose[0][4]=mix(.2,1.6,1-a);pose[1][4]=mix(.2,1.6,a);
+    penche=.08;tetex=-.3;
+  };
+  // passage du bord : il pousse sur les bras et replie les jambes
+  const bord=k=>{
+    const e=Math.sin(k*Math.PI);
+    pose=[0,1].map(i=>{const d=Math.sin(Math.max(0,Math.min(1,k*1.3-i*.3))*Math.PI);return[mix(-2.4,-.5,k),-.2-e*.9,.15+e*.3,-1.5*d,1.9*d]});
+    penche=.45*e;tetex=.25*e;
+  };
+  // dans le liquide : bras et jambes flottent
+  const flotte=k=>{
+    const o=Math.sin(t/700),o2=Math.sin(t/900+1);
+    pose=[[o,o2],[o2,o]].map(([a,b])=>[mix(-2.6,-.25,k)+a*.1,-.35-b*.15,mix(.2,.6,k)+a*.08,-.25*k+a*.14,.45*k+b*.15]);
+    tetex=.08*k;
+  };
+  const PIED=2.55,centre=Math.abs(z),marche_=.3,cycle=.6;
+  // une position : pieds et mains posés sur de vrais points [écart, hauteur, distance]
+  const pos=(y,r,f,a,b,c,d,penche=0)=>({y,r,f,penche,m:[a,b,c,d]});
+  const echelle=h=>{
+    const pas=u=>Math.floor(u)+doucement(Math.min(1,(u-Math.floor(u))*2)),u=h/cycle;
+    const A=cycle*pas(u),B=cycle*pas(u-.5)+marche_;
+    return pos(Math.max(0,h-.2),PIED,0,[-.16,B,2.87],[.16,A,2.87],[-.36,A+.9,3],[.36,B+.9,3]);
+  };
+  // passe d'une position à la suivante : seul un membre qui change de prise se soulève
+  const suivre=cles=>{
+    let n=1;while(n<cles.length-1&&T>cles[n][0])n++;
+    const [t0,a]=cles[n-1],[t1,b]=cles[n],k=doucement(part(t0,t1-t0));
+    return pos(mix(a.y,b.y,k),mix(a.r,b.r,k),mix(a.f,b.f,k),...a.m.map((p,i)=>{
+      const q2=b.m[i],leve=Math.hypot(p[0]-q2[0],p[1]-q2[1],p[2]-q2[2])>.02?Math.sin(k*Math.PI)*(i<2?.16:.06):0;
+      return [mix(p[0],q2[0],k),mix(p[1],q2[1],k)+leve,mix(p[2],q2[2],k)];
+    }),mix(a.penche,b.penche,k));
+  };
+  const appliquer=p=>{
+    q.set(x,p.y,s*p.r);perso.rotation.order='YXZ';perso.rotation.set(p.penche,face+Math.PI*p.f,0);
+    const h=perso.getObjectByName('tete');if(h)h.rotation.x=0;
+    perso.updateMatrixWorld(true);
+    p.m.forEach(([w,y,r],i)=>viser(i,new THREE.Vector3(x+w*s,y,s*r)));
+    pose=null;
+  };
+  // entrée : en haut de l'échelle, il monte sur la passerelle
+  const haut=echelle(2.9);
+  const prise=pos(3.15,2.55,0,[-.16,3.3,2.87],[.16,3.3,2.87],[-.45,4.2,3.1],[.45,4.2,3.1]);
+  const dresse=pos(3.6,2.6,0,[-.16,3.6,2.87],[.16,3.6,2.87],[-.45,4.55,3.15],[.45,4.55,3.15]);
+  const unPied=pos(3.85,2.85,0,[-.16,3.6,2.87],[.16,3.8,3.3],[-.45,4.58,3.4],[.45,4.58,3.4]);
+  const debout=pos(3.81,3.35,0,[-.14,3.8,3.3],[.14,3.8,3.4],[-.45,4.58,3.45],[.45,4.58,3.45]);
+  const auBord=pos(3.81,3.75,0,[-.14,3.8,3.75],[.14,3.8,3.82],[-.45,4.58,3.8],[.45,4.58,3.8]);
+  if(cine.sortie){
+    // face à la passerelle : la gauche du perso est du côté opposé
+    const eau=pos(1.9,4.65,1,[.14,1.95,4.5],[-.14,1.95,4.5],[.45,3,4.22],[-.45,3,4.22]);
+    const m1=pos(2.2,4.55,1,[.16,2.2,4.39],[-.16,2.2,4.39],[.45,3.35,4.22],[-.45,3.35,4.22]);
+    const m2=pos(2.7,4.55,1,[.16,2.7,4.39],[-.16,2.2,4.39],[.45,3.9,4.22],[-.45,3.9,4.22]);
+    const m3=pos(3.2,4.55,1,[.16,2.7,4.39],[-.16,3.2,4.39],[.45,4.45,4.22],[-.45,4.45,4.22]);
+    const genou=pos(3.85,4.5,1,[.16,3.8,3.9],[-.16,3.2,4.39],[.45,4.58,4.15],[-.45,4.58,4.15]);
+    const leve=pos(3.85,3.75,1,[.14,3.8,3.7],[-.14,3.8,3.8],[.45,4.58,3.7],[-.45,4.58,3.7]);
+    const demi=pos(3.81,3.55,.5,[0,3.8,3.4],[0,3.8,3.7],[.45,4.58,3.5],[.45,4.58,3.8]);
+    const bas=pos(3.81,3.35,0,[-.14,3.8,3.3],[.14,3.8,3.4],[-.45,4.58,3.45],[.45,4.58,3.45]);
+    if(T<1.6){ // remonte en brassant jusqu'aux marches
+      const k=doucement(part(0,1.6)),a=Math.sin(T*7);
+      q.set(x,mix(.9,1.9,k),s*mix(centre,4.65,k));perso.rotation.y=face+Math.PI;
+      pose=[1,-1].map(c=>[-2.3-a*.4,-.4-a*c*.2,.2,a*c*.3,.3+a*c*.2]);tetex=-.3;
+    }else if(T<8.2)appliquer(suivre([[1.6,eau],[2.3,m1],[3,m2],[3.7,m3],[4.5,genou],[5.3,leve],[5.9,demi],[6.5,bas],[7.1,unPied],[7.6,dresse],[7.9,prise],[8.2,haut]]));
+    else if(T<10.6)appliquer(echelle(2.9*(1-part(8.2,2.4))));
+    else if(T<11.2){ // se tourne
+      q.set(x,0,s*PIED);perso.rotation.y=face+Math.PI*doucement(part(10.6,.6));
     }else{ // s'éloigne un peu
-      q.set(x,0,pied-s*1.7*part(5.5,1.3));perso.rotation.y=face+Math.PI;
-      jambe=Math.sin(T*12)*.6;bras=-jambe;
+      q.set(x,0,s*(PIED-1.3*part(11.2,1)));perso.rotation.y=face+Math.PI;marche();
     }
-  }else if(T<.8){ // va au pied de l'échelle
-    const k=part(0,.8);q.set(depart.x+(x-depart.x)*k,0,depart.z+(pied-depart.z)*k);
-    perso.rotation.y=face;jambe=Math.sin(T*12)*.6;bras=-jambe;
-  }else if(T<3.3){ // monte
-    q.set(x,3.7*part(.8,2.5),pied);perso.rotation.y=face;
-    jambe=Math.sin(T*9)*.6;bras=-2.5+Math.sin(T*9)*.4;
-  }else if(T<4.3){ // saute par-dessus le bord
-    const k=part(3.3,1);q.set(x,3.7+Math.sin(k*Math.PI)*.55,pied+(z-pied)*k);
-    bras=-2.8;jambe=-.7*Math.sin(k*Math.PI);
-  }else{ // s'enfonce puis flotte face à la caméra
-    const k=part(4.3,1.6),fond=1-(1-k)*(1-k);
-    q.set(x,3.7-2.8*fond+(k<1?0:Math.sin(t/600)*.08),z);
-    perso.rotation.y=face+Math.PI*part(4.8,1);
-    bras=-2.8*(1-k)-.3*k;jambe=Math.sin(t/500)*.15;
+  }else if(T<.9){ // va au pied de l'échelle
+    const k=part(0,.9);q.set(mix(depart.x,x,k),0,mix(depart.z,s*PIED,k));
+    perso.rotation.y=face;marche();
+  }else if(T<3.5)appliquer(echelle(2.9*part(.9,2.6)));
+  else if(T<6.6)appliquer(suivre([[3.5,haut],[3.9,prise],[4.5,dresse],[5.1,unPied],[5.8,debout],[6.6,auBord]]));
+  else if(T<7.5){ // petit saut depuis le bout de la passerelle
+    const k=part(6.6,.9),e=Math.sin(k*Math.PI);
+    q.set(x,3.8-.1*k+e*.4,s*mix(3.75,centre,k));perso.rotation.y=face;
+    pose=[0,1].map(()=>[mix(-.2,-2.6,k),-.2,.5,-.7*e,1.1*e]);tetex=.3*e;
+  }else{ // s'enfonce, freiné par le liquide, puis flotte face à la caméra
+    if(!cine.eclabousse){cine.eclabousse=true;eclabousser(x,3.5,z)}
+    const k=part(7.5,2),fond=1-Math.pow(1-k,3);
+    q.set(x,3.7-2.8*fond+Math.sin(t/600)*.08*k,z);
+    perso.rotation.y=face+Math.PI*doucement(part(8.2,1.2));flotte(doucement(k));
     if(k>=1&&!cine.fini){cine.fini=true;surPlongeon()}
   }
-  jambes[0].rotation.x=jambe;jambes[1].rotation.x=-jambe;
-  perso.userData.bras.forEach((b,i)=>b.rotation.x=bras<-1?bras:i?-bras:bras);
-  FDPerso.plier(perso);
+  if(pose)poserCine(pose,penche,tetex);
   perso.visible=true;
   // caméra sous le lustre, au milieu de la pièce, tournée vers le tube choisi
   if(cam.fov!==72){cam.fov=72;cam.updateProjectionMatrix()}
   cam.position.set(200,4.4,0);
-  cam.lookAt(x,2.9,z);
+  cam.lookAt(x,1.7+q.y*.4,z); // la caméra suit la montée
   cible=cine.fini&&!cine.sortie?{faire:sortirTube}:null;
   agir.hidden=!cible;
   if(cible)agir.textContent='Sortir';
   ambiance(t);
   // fin de la sortie : le joueur reprend le contrôle
-  if(cine.sortie&&T>=6.8){angle=s>0?0:Math.PI;regard=-.55;cine=null}
-  reseau.synchroniser(t,dt,{legs:[jambe,-jambe],arms:perso.userData.bras.map(b=>b.rotation.x),cinematic:true});
+  if(cine.sortie&&T>=12.2){angle=s>0?0:Math.PI;regard=-.55;cine=null;poserRepos()}
+  reseau.synchroniser(t,dt,{legs:jambes.map(m=>m.rotation.x),arms:perso.userData.bras.map(b=>b.rotation.x),cinematic:true});
   rendu.render(scene,cam);
   anim=requestAnimationFrame(boucle);
 }
@@ -429,6 +576,154 @@ const FDPerso=(()=>{
   }
   return {defaut,creer:creerModele,plier};
 })();
+// ===== bouclier de chevalier (réutilisable : robot aujourd'hui, joueur plus tard) =====
+function fabriquerBouclier(modele){
+  const T=THREE,g=new T.Group();modele.userData.coudes[1].add(g);
+  const mat=(c,s=20)=>new T.MeshPhongMaterial({color:c,shininess:s,side:T.DoubleSide});
+  const ajouter=(geo,m,parent=g)=>{const o=new T.Mesh(geo,m);o.userData.passe=true;parent.add(o);return o};
+  // forme en écu : haut droit, bas en pointe, surface bombée
+  const demi=y=>{const t=(.32-y)/.72;return t<.3?.26:.26*Math.max(0,1-Math.pow((t-.3)/.7,2))};
+  const bombe=x=>-.9*x*x;
+  const plaque=(haut,bas,gauche,droite,z,m)=>{
+    const geo=new T.PlaneGeometry(1,1,12,20),p=geo.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const y=bas+(p.getY(i)+.5)*(haut-bas),w=demi(y),x=Math.max(-w,Math.min(w,gauche+(p.getX(i)+.5)*(droite-gauche)));
+      p.setXYZ(i,x,y,bombe(x)+z);
+    }
+    geo.computeVertexNormals();ajouter(geo,m);
+  };
+  const acier=mat(0xc3c9d0,80),or=mat(0xd4ab4c,70),cuir=mat(0x5a3520,5);
+  plaque(.32,-.4,-.26,.26,-.012,mat(0x6b4326,5)); // dos en bois
+  plaque(.32,-.4,-.26,.26,.008,mat(0x2f5f8f,40)); // face peinte
+  plaque(.29,-.33,-.028,.028,.014,or);plaque(.13,.075,-.26,.26,.015,or); // croix
+  // cerclage en acier et rivets
+  const tour=[];
+  for(let i=0;i<=8;i++){const x=-.26+i*.065;tour.push(new T.Vector3(x,.32,bombe(x)))}
+  for(let i=1;i<=18;i++){const y=.32-i*.04,x=demi(y);tour.push(new T.Vector3(x,y,bombe(x)))}
+  for(let i=17;i>=1;i--){const y=.32-i*.04,x=-demi(y);tour.push(new T.Vector3(x,y,bombe(x)))}
+  ajouter(new T.TubeGeometry(new T.CatmullRomCurve3(tour,true),96,.017,6,true),acier);
+  tour.forEach((v,i)=>{if(i%4===0)ajouter(new T.SphereGeometry(.014,6,5),or).position.set(v.x*.88,v.y*.9,v.z+.022)});
+  ajouter(new T.SphereGeometry(.065,12,8),acier).position.set(0,.102,.02);
+  // poignée (dans la main) et sangle (autour de l'avant-bras), placées à chaque image
+  const poignee=new T.Group(),sangle=new T.Group();g.add(poignee,sangle);
+  ajouter(new T.CylinderGeometry(.018,.018,.15,8),cuir,poignee);
+  const liens=[]; // supports : leur longueur s'ajuste pour ne jamais traverser le bouclier
+  [-.075,.075].forEach(y=>{
+    const m=ajouter(new T.BoxGeometry(.035,.025,1),acier,poignee);m.position.set(0,y,0);liens.push([m,poignee,0]);
+  });
+  // poing fermé : la main ouverte est remplacée par des doigts qui entourent la poignée
+  const main=modele.userData.mains[1],peau=main.children[0].material;
+  main.children.forEach(m=>m.visible=false);
+  [-.042,-.014,.014,.042].forEach(y=>{
+    const doigt=ajouter(new T.TorusGeometry(.031,.0135,6,14,Math.PI*1.7),peau,poignee);
+    doigt.rotation.x=Math.PI/2;doigt.position.y=y;
+  });
+  ajouter(new T.BoxGeometry(.055,.11,.042),peau,poignee).position.set(.022,0,-.034); // paume
+  ajouter(new T.BoxGeometry(.05,.025,.03),peau,poignee).position.set(-.008,.06,-.022); // pouce
+  ajouter(new T.BoxGeometry(.05,.06,.045),peau,poignee).position.set(.052,0,-.022); // poignet
+  const attache=new T.Group();g.add(attache);
+  [-.045,.045].forEach(y=>{
+    const m=ajouter(new T.BoxGeometry(.03,.018,1),cuir,attache);m.position.set(0,y,0);liens.push([m,attache,.045]);
+  });
+  ajouter(new T.TorusGeometry(.052,.014,6,16),cuir,sangle).rotation.y=Math.PI/2;
+  return {g,poignee,sangle,attache,liens,k:0};
+}
+// k : 0 = au repos, 1 = en garde ; choc : 0 à 1, recul quand un coup arrive
+function poserBouclier(modele,b,choc=0){
+  const T=THREE,bras=modele.userData.bras[1],coude=modele.userData.coudes[1],k=b.k;
+  const V=(x,y,z)=>new T.Vector3(x,y,z),mix=(a,c)=>a+(c-a)*k;
+  bras.rotation.set(mix(-.12,-.55)+choc*.25,0,mix(.3,.2));bras.updateMatrix();
+  const dir=V(mix(-.35,-.8),mix(-.45,.15),mix(.82,.57)).normalize();
+  coude.quaternion.setFromUnitVectors(V(0,-1,0),dir.applyQuaternion(bras.quaternion.clone().invert()));coude.updateMatrix();
+  const avant=new T.Matrix4().multiplyMatrices(bras.matrix,coude.matrix);
+  const q=new T.Quaternion().setFromEuler(new T.Euler(mix(.05,-.08)-choc*.2,mix(.75,.2),mix(-.12,0),'YXZ'));
+  const normale=V(0,0,1).applyQuaternion(q);
+  const centre=V(0,-.15,0).applyMatrix4(avant).addScaledVector(normale,.1);
+  centre.y+=mix(-.03,.04);
+  const voulu=new T.Matrix4().compose(centre,q,V(1,1,1));
+  avant.clone().invert().multiply(voulu).decompose(b.g.position,b.g.quaternion,b.g.scale);
+  const inverse=voulu.clone().invert(),local=y=>V(0,y,0).applyMatrix4(avant).applyMatrix4(inverse);
+  b.poignee.position.copy(local(-.25));b.sangle.position.copy(local(-.08));b.attache.position.copy(b.sangle.position);
+  b.liens.forEach(([m,p,debut])=>{
+    const fin=-.9*p.position.x**2-.004-p.position.z; // milieu de la plaque bombée
+    m.visible=fin>debut;m.scale.z=Math.max(.001,fin-debut);m.position.z=debut+m.scale.z/2;
+  });
+  // la sangle suit la direction de l'avant-bras
+  b.sangle.quaternion.setFromUnitVectors(V(1,0,0),local(-.25).sub(local(-.08)).normalize());
+}
+// ===== épée de chevalier et poing fermé sur le manche (main droite, réutilisable) =====
+function fabriquerEpee(modele){
+  const T=THREE,main=modele.userData.mains[0],peau=main.children[0].material,g=new T.Group();
+  main.children.forEach(m=>m.visible=false);main.add(g);
+  const mat=(c,s=20)=>new T.MeshPhongMaterial({color:c,shininess:s,flatShading:true,side:T.DoubleSide});
+  const ajouter=(geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.userData.passe=true;g.add(o);return o};
+  const acier=mat(0xd9dde2,90),sombre=mat(0x8d949d,60),or=mat(0xd4ab4c,70),cuir=mat(0x5a3520,5);
+  // manche en cuir, liens et pommeau
+  ajouter(new T.CylinderGeometry(.02,.02,.17,8),cuir,0,0,.01).rotation.x=Math.PI/2;
+  [-.06,.078].forEach(z=>ajouter(new T.TorusGeometry(.022,.006,5,12),or,0,0,z));
+  ajouter(new T.SphereGeometry(.035,10,8),or,0,0,-.1);
+  // garde en croix
+  ajouter(new T.BoxGeometry(.25,.035,.035),or,0,0,.105);
+  [-.13,.13].forEach(x=>ajouter(new T.SphereGeometry(.025,8,6),or,x,0,.105));
+  // lame pointue avec arête centrale
+  const forme=new T.Shape([[-.038,.12],[.038,.12],[.031,.76],[0,.88],[-.031,.76]].map(([x,y])=>new T.Vector2(x,y)));
+  const lame=new T.ExtrudeGeometry(forme,{depth:.016,bevelEnabled:false});lame.rotateX(Math.PI/2);lame.translate(0,.008,0);
+  ajouter(lame,acier);
+  ajouter(new T.BoxGeometry(.012,.022,.6),sombre,0,0,.43);
+  // doigts autour du manche, paume, pouce et poignet
+  [-.036,-.008,.02,.048].forEach(z=>ajouter(new T.TorusGeometry(.032,.0135,6,14,Math.PI*1.7),peau,0,0,z));
+  ajouter(new T.BoxGeometry(.055,.04,.11),peau,0,.035,.006);
+  ajouter(new T.BoxGeometry(.025,.03,.055),peau,.033,.005,.05);
+  ajouter(new T.BoxGeometry(.045,.05,.055),peau,0,.062,-.004);
+  return g;
+}
+let niveauRobot=0; // 0 : entraînement, 1 : normal, 2 : difficile
+// [fin du placement, début du coup, durée du coup, début du retour, durée du retour]
+const RYTHMES=[[.55,1.15,.22,1.6,.5],[.55,1.05,.2,1.5,.5],[.45,.8,.17,1.12,.4]];
+// quand le joueur pourra attaquer : appeler encaisserRobot(robot) à chaque coup qui le touche
+function encaisserRobot(robot){
+  if(niveauRobot===2&&Math.random()<.05){robot.userData.parade=performance.now();return false} // 5 % : il pare
+  robot.userData.blessure=performance.now();return true;
+}
+// ===== attaques à l'épée : placer la lame, la montrer, puis frapper =====
+// pose : [bras, avant-bras, direction de la lame, plat de la lame, torsion du buste, penché]
+// le tranchant est toujours perpendiculaire au plat : il part donc face à la cible
+const GARDE_EPEE=[[-.2,-.97,.1],[-.1,-.55,.83],[-.35,.5,.8],[1,0,0],0,0];
+const ATTAQUES=[
+  [ // de haut en bas : lame verticale
+    [[-.35,.75,.2],[.15,.8,-.55],[0,.6,-.8],[1,0,0],-.2,-.14],
+    [[-.1,-.2,.97],[.15,-.35,.92],[0,-.35,.94],[1,0,0],.15,.25]],
+  [ // de côté : lame à plat, tranchant vers l'avant du mouvement
+    [[-.85,-.2,-.45],[-.85,.05,-.1],[-.95,0,-.3],[0,1,0],-.6,0],
+    [[-.1,-.35,.93],[.65,-.05,.75],[.8,0,.6],[0,1,0],.45,.08]],
+  [ // coup d'estoc : pointe vers l'adversaire
+    [[-.35,-.6,-.72],[-.1,-.05,1],[0,0,1],[0,1,0],-.55,-.05],
+    [[-.05,-.1,.99],[.1,0,1],[.05,0,1],[0,1,0],.2,.2]]
+];
+function poserAttaque(modele,coup,temps,[pose,debut,duree,retour,dureeRetour],dt,depuis){
+  const T=THREE,bras=modele.userData.bras[0],coude=modele.userData.coudes[0],main=modele.userData.mains[0];
+  const [arme,fin]=ATTAQUES[coup],bas=new T.Vector3(0,-1,0),V=v=>new T.Vector3(...v).normalize();
+  // placement, attente, frappe puis retour : les temps viennent du niveau choisi
+  const lisse=k=>(k=Math.max(0,Math.min(1,k)),k*k*(3-2*k));
+  let a=depuis==null?GARDE_EPEE:ATTAQUES[depuis][1],b=arme,k=lisse(temps/pose);
+  // lame placée : léger mouvement, le bras n'est pas figé
+  if(temps>=pose&&temps<debut)k=1+.035*Math.sin(Math.PI*(temps-pose)/(debut-pose));
+  if(temps>=debut){a=arme;b=fin;k=lisse((temps-debut)/duree);
+    // le coup finit sur son élan au lieu de s'arrêter net
+    if(temps>debut+duree)k=1+.06*Math.sin(Math.PI*Math.min(1,(temps-debut-duree)/(retour-debut-duree)));}
+  if(temps>=retour){a=fin;b=GARDE_EPEE;k=lisse((temps-retour)/dureeRetour)}
+  const entre=i=>{const d=V(a[i]),q=new T.Quaternion().setFromUnitVectors(d,V(b[i]));return d.applyQuaternion(new T.Quaternion().slerp(q,k))};
+  const lame=p=>{const z=V(p[2]),y=V(p[3]);y.addScaledVector(z,-y.dot(z)).normalize();
+    return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(z),y,z))};
+  bras.quaternion.setFromUnitVectors(bas,entre(0));
+  const inverse=bras.quaternion.clone().invert();
+  coude.quaternion.setFromUnitVectors(bas,entre(1).applyQuaternion(inverse));
+  main.quaternion.copy(bras.quaternion).multiply(coude.quaternion).invert().multiply(lame(a).slerp(lame(b),k));
+  // adoucit les changements brusques (attaque interrompue, ruée)
+  const avant=modele.userData.fluide||(modele.userData.fluide=[bras,coude,main].map(o=>o.quaternion.clone()));
+  [bras,coude,main].forEach((o,i)=>{avant[i].slerp(o.quaternion,doux(.5,dt));o.quaternion.copy(avant[i])});
+  modele.rotation.y+=a[4]+(b[4]-a[4])*k;modele.rotation.x+=a[5]+(b[5]-a[5])*k;
+}
 // identité (pseudo + genre) et mode test administrateur
 const PROFILE_KEY='free-dungeon.identity.v1',ADMIN_KEY='free-dungeon.admin.local.v1',ADMIN_PIN='2007';
 let profile=null,genrePerso='homme',pendingStart=false;
@@ -486,12 +781,45 @@ function retirer(g){
 const essai=$('essai');
 const texteEssai=()=>essai.textContent='Perso : '+genrePerso;
 try{essai.hidden=localStorage.getItem(ADMIN_KEY)!=='1'}catch(e){essai.hidden=true}
+// appareil du propriétaire : le code y a déjà été saisi, que le mode admin soit activé ou non
+let proprio=false;try{proprio=localStorage.getItem(ADMIN_KEY)!==null}catch(e){}
+$('admin-bouton').hidden=!proprio;
 texteEssai();
-function ouvrirAdmin(){
-  const ferme=$('admin').hidden;
+// mode vol (admin) : aucune collision, retour au point de départ à la fin
+let enVol=false,avantVol=null,hautBas=0,invisible=false; // invisible : les ennemis ne te détectent pas
+function majInvisible(){
+  if(essai.hidden)invisible=false;
+  $('fantome').hidden=essai.hidden;$('fantome').textContent='Invisible : '+(invisible?'oui':'non');
+}
+$('fantome').onclick=e=>{invisible=!invisible;majInvisible();e.currentTarget.blur()};
+function voler(actif,revenir=true){
+  if(actif&&perso)avantVol=perso.position.clone();
+  else if(enVol&&revenir&&avantVol)perso.position.copy(avantVol);
+  enVol=actif;hautBas=0;
+  majInvisible();
+  $('vol').hidden=essai.hidden;$('vol').textContent=actif?'Arrêter de voler':'Voler';
+  $('monter').hidden=$('descendre').hidden=!actif;
+  $('courir').hidden=actif;
+}
+$('vol').onclick=e=>{if(perso&&!cine&&!passage&&!demon.captif())voler(!enVol);e.currentTarget.blur()};
+[['monter',1],['descendre',-1]].forEach(([id,sens])=>{
+  const b=$(id);
+  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);hautBas=sens};
+  b.onlostpointercapture=()=>{hautBas=0};
+  b.oncontextmenu=e=>e.preventDefault();
+});
+function ouvrirAdmin(secret){
+  const ferme=secret===true||$('admin').hidden;
+  $('admin-code').hidden=$('admin-ok').hidden=!proprio&&secret!==true;
   $('admin').hidden=!ferme;$('modifier').hidden=!j.hidden; // l'identité se change seulement à l'accueil
   $('admin-code').value='';$('admin-code').placeholder=essai.hidden?'Code':'Admin activé';
 }
+// accès secret : toucher 5 fois de suite le titre « Salle de jeux »
+let touchesTitre=0,dernierTouche=0;
+document.querySelector('#accueil h1').onclick=()=>{
+  const t=Date.now();touchesTitre=t-dernierTouche<700?touchesTitre+1:1;dernierTouche=t;
+  if(touchesTitre===5){touchesTitre=0;ouvrirAdmin(true)}
+};
 $('profil-badge').onclick=ouvrirAdmin;
 $('admin-bouton').onclick=e=>{ouvrirAdmin();e.currentTarget.blur()};
 $('admin-code').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('admin-ok').click()};
@@ -501,7 +829,7 @@ $('admin-ok').onclick=()=>{
   if(c.value!==ADMIN_PIN){c.value='';c.placeholder='Incorrect';return}
   const actif=essai.hidden;
   try{localStorage.setItem(ADMIN_KEY,actif?'1':'0')}catch(e){}
-  essai.hidden=!actif;c.value='';c.placeholder=actif?'Admin activé':'Admin désactivé';
+  essai.hidden=!actif;proprio=true;$('admin-bouton').hidden=false;voler(false);c.value='';c.placeholder=actif?'Admin activé':'Admin désactivé';
   c.blur();
 };
 // remplace le modèle du joueur, au même endroit
@@ -618,16 +946,29 @@ function creer(){
         });
       });
     });
-    const fut=bloc(.8,3.1,.8,0x8a8a98,0,2.45,0,g);
+    const fut=bloc(.8,5.5,.8,0x8a8a98,0,3.65,0,g);
+    bloc(1,.18,1,0x55545c,0,6.06,0,g);bloc(1.2,.25,1.2,0x6b6a73,0,6.27,0,g); // chapiteau sous le plafond
     fut.material=new THREE.MeshPhongMaterial({color:0x8a8a98,shininess:40});
     [[-a,0],[0,-b]].forEach(([nx,nz])=>{
       bloc(nx?.2:.14,.08,nz?.2:.14,0x9aa0a8,nx*.5,1.9,nz*.5,g);
       const t=new THREE.Group();t.position.set(nx*.6,2,nz*.6);
       t.rotation.set(nz*Math.PI/6,0,-nx*Math.PI/6);g.add(t);
-      bloc(.1,.55,.1,0x6b4326,0,0,0,t);
-      bloc(.16,.22,.16,0xffa23a,0,.37,0,t).material.emissive.set(0xff7a10);
+      // manche en bois, tissu enroulé, panier en fer et braises
+      const bois=new THREE.MeshLambertMaterial({color:0x6b4326}),metal=new THREE.MeshPhongMaterial({color:0x3a3b40,shininess:60}),
+        tissu=new THREE.MeshLambertMaterial({color:0x2b1d14}),braise=new THREE.MeshLambertMaterial({color:0xff6a10,emissive:0xd94a00});
+      piece(new THREE.CylinderGeometry(.06,.038,.6,8),bois,0,0,0,t);
+      piece(new THREE.CylinderGeometry(.095,.07,.17,10),tissu,0,.32,0,t);
+      [-.22,.05,.24].forEach(y=>piece(new THREE.TorusGeometry(y>.2?.085:.062,.014,6,14),metal,0,y,0,t).rotation.x=Math.PI/2);
+      piece(new THREE.TorusGeometry(.12,.013,6,16),metal,0,.44,0,t).rotation.x=Math.PI/2;
+      for(let k=0;k<6;k++){
+        const u=k*Math.PI/3;
+        piece(new THREE.CylinderGeometry(.009,.009,.22,5),metal,Math.cos(u)*.102,.34,Math.sin(u)*.102,t).rotation.set(Math.sin(u)*.2,0,-Math.cos(u)*.2);
+      }
+      piece(new THREE.SphereGeometry(.075,8,6),braise,0,.4,0,t);
+      t.updateWorldMatrix(true,false);
+      const haut=t.localToWorld(new THREE.Vector3(0,.42,0));feu(haut.x,haut.y,haut.z,1);
     });
-    const l=new THREE.PointLight(0xff8c2a,.75,7);l.position.set(a*2.1,2.6,b*3.1);scene.add(l);
+    const l=new THREE.PointLight(0xff8c2a,.75,7);l.position.set(a*2.1,2.6,b*3.1);scene.add(l);lueurs.push([l,.75]);
     const branches=[];
     for(let n=0;n<10;n++){
       const t=Math.PI/2+n*Math.PI/5,r=n%2?.11:.26;
@@ -643,23 +984,40 @@ function creer(){
   });
   // chandelier au-dessus du spawn
   const debutL=scene.children.length;
-  const fer=new THREE.MeshLambertMaterial({color:0x777d86});
-  const cerceau=new THREE.Mesh(new THREE.TorusGeometry(.8,.06,8,32),fer);
-  cerceau.rotation.x=Math.PI/2;cerceau.position.y=3.4;scene.add(cerceau);
-  bloc(.05,.9,.05,0x777d86,0,3.85,0);
-  bloc(1.6,.05,.05,0x777d86,0,3.4,0);
-  bloc(.05,.05,1.6,0x777d86,0,3.4,0);
-  [[.8,0],[-.8,0],[0,.8],[0,-.8]].forEach(([x,z])=>{
-    bloc(.1,.25,.1,0xece6d6,x,3.55,z);
-    bloc(.07,.1,.07,0xffd27a,x,3.73,z).material.emissive.set(0xffa23a);
-  });
-  bloc(.05,2.1,.05,0x777d86,0,5.35,0).userData.passe=true; // la tige monte jusqu'au plafond
-  const lustre=new THREE.PointLight(0xffd9a0,.9,9);lustre.position.y=3.2;scene.add(lustre);
+  const fer=new THREE.MeshPhongMaterial({color:0x45464d,shininess:70}),cire=new THREE.MeshLambertMaterial({color:0xe9dfc4,emissive:0x2a2012}),
+    meche=new THREE.MeshLambertMaterial({color:0x17120e});
+  [[.85,.045,3.4],[.79,.018,3.3],[.3,.025,3.75]].forEach(([r,e,y])=>piece(new THREE.TorusGeometry(r,e,8,40),fer,0,y,0).rotation.x=Math.PI/2);
+  const bougies=[];
+  for(let n=0;n<8;n++){
+    const u=n*Math.PI/4,x=Math.cos(u)*.85,z=Math.sin(u)*.85,h=[.26,.2,.3,.22][n%4];
+    piece(new THREE.CylinderGeometry(.09,.055,.05,10),fer,x,3.45,z);
+    piece(new THREE.CylinderGeometry(.045,.05,h,10),cire,x,3.47+h/2,z);
+    piece(new THREE.SphereGeometry(.022,6,5),cire,x+.043,3.45+h*.8,z).scale.y=2.4;
+    piece(new THREE.CylinderGeometry(.006,.006,.035,4),meche,x,3.485+h,z);
+    bougies.push([x,3.49+h,z]);
+    piece(new THREE.SphereGeometry(.03,6,5),fer,x,3.32,z);
+    if(n%2===0){ // 4 bras et 4 chaînes
+      piece(new THREE.BoxGeometry(.85,.035,.035),fer,x/2,3.36,z/2).rotation.y=-u;
+      for(let k=0;k<9;k++){
+        const q=(k+.5)/9,a=piece(new THREE.TorusGeometry(.045,.011,5,10),fer,x*(1-q),3.42+q*.98,z*(1-q));
+        a.rotation.y=-u+(k%2)*Math.PI/2;a.scale.y=1.5;
+      }
+    }
+  }
+  piece(new THREE.SphereGeometry(.1,10,8),fer,0,4.42,0);
+  piece(new THREE.SphereGeometry(.09,10,8),fer,0,3.34,0);
+  for(let k=0;k<18;k++){ // grande chaîne jusqu'au plafond
+    const a=piece(new THREE.TorusGeometry(.05,.012,5,10),fer,0,4.55+k*.11,0);
+    a.rotation.y=(k%2)*Math.PI/2;a.scale.y=1.5;a.userData.passe=true;
+  }
+  const lustre=new THREE.PointLight(0xffd9a0,.9,9);lustre.position.y=3.2;scene.add(lustre);lueurs.push([lustre,.9]);
   // même lustre au milieu du plafond de la salle des tubes
+  scene.children.slice(debutL).forEach(o=>o.position.y+=.3); // lustre du spawn un peu plus haut
   const lus=new THREE.Group();scene.children.slice(debutL).forEach(o=>{if(!o.userData.passe)lus.add(o.clone())});
-  lus.position.set(200,1.7,0);scene.add(lus);
+  lus.position.set(200,1.3,0);scene.add(lus);
   // la caméra traverse les lustres sans s'arrêter
   scene.children.slice(debutL).forEach(o=>o.traverse(m=>m.userData.passe=true));
+  bougies.forEach(([x,y,z])=>{feu(x,y+.3,z,.42);feu(x+200,y+1.6,z,.42)});
   // grand portail : arche de pierre, runes et vortex
   const debut=scene.children.length;
   const roche=[0x3d3347,0x4a3e56,0x342b3d];
@@ -762,7 +1120,7 @@ function creer(){
     crane(c*1.5,.4,-6.02,1.35,-c*.35);
   });
   // braseros à flammes violettes, de chaque côté du portail
-  flammes=[];
+  flammes=[...feux];
   [-1,1].forEach(c=>{
     const x=c*2.1,z=-5.2;
     [[1.1,.2,.1],[.85,.2,.3],[.6,.7,.75],[.8,.15,1.17]].forEach(([l,h,y],n)=>bloc(l,h,l,roche[n%3],x,y,z));
@@ -956,9 +1314,17 @@ function creer(){
       const a=new THREE.Mesh(new THREE.TorusGeometry(1.1,.1,8,32),new THREE.MeshLambertMaterial({color:0x6b7380}));
       a.rotation.x=Math.PI/2;a.position.set(x,y,z);scene.add(a);
     });
-    const lz=z-Math.sign(z)*1.3;
-    [-.3,.3].forEach(d=>bloc(.09,4,.09,0x6b4326,x+d,2,lz));
-    for(let y=.35;y<4;y+=.4)bloc(.6,.07,.07,0x8a5a32,x,y,lz);
+    // échelle, passerelle au ras du tube, rampes et marches dans le liquide
+    const sz=Math.sign(z),Z=r=>sz*r,lz=Z(3),bois=0x8a5a32,metal=0x6b7380;
+    [-.45,.45].forEach(d=>{
+      bloc(.08,3.8,.08,0x6b4326,x+d,1.9,lz);
+      [3.1,3.9].forEach(r=>bloc(.07,.8,.07,metal,x+d,4.2,Z(r))); // poteaux
+      bloc(.07,.07,1.17,metal,x+d,4.58,Z(3.65)); // main courante jusque dans le tube
+      bloc(.07,2.75,.07,metal,x+d,3.2,Z(4.22)); // barreaux pour remonter, côté liquide
+    });
+    for(let y=.3;y<3.7;y+=.3)bloc(.9,.06,.06,bois,x,y-.03,lz);
+    bloc(1.02,.08,.95,metal,x,3.76,Z(3.51));
+    [2.2,2.7,3.2].forEach(y=>bloc(.9,.06,.08,metal,x,y-.03,Z(4.22)));
   });
   // grande salle : tapis, 4 plateaux en béton, fosse ovale et forge
   {
@@ -1182,17 +1548,26 @@ function creer(){
     const corpsR=habiller(FDPerso.creer({genre:'homme',tenue:{haut:'#2f5f8f'}}),h=>h==='e6a878'?0x8b959e:h==='2f5f8f'?0x46688c:0x3a3f47,60);
     corpsR.scale.setScalar(1.3);robot.add(corpsR);
     {const u=corpsR.userData,t=u.parties.tete,c=u.parties.corps;
-      bloc(.3,.075,.02,0x14171b,0,.01,.165,t);
-      [-.065,.065].forEach(x=>{bloc(.06,.035,.012,0xff3b30,x,.01,.182,t).material=new THREE.MeshBasicMaterial({color:0xff3b30})});
-      bloc(.022,.14,.022,0x3a3f47,0,.24,0,t);bloc(.055,.055,.055,OR,0,.32,0,t);
-      bloc(.09,.09,.03,0x66e0ff,0,1.06,.14,c).material=new THREE.MeshBasicMaterial({color:0x66e0ff});
-      u.bras.forEach(b=>bloc(.17,.1,.17,0x6d7680,0,.04,0,b));
+      const P=(geo,c,x,y,z,parent)=>{const m=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:c,flatShading:true,shininess:60}));m.position.set(x,y,z);parent.add(m);return m};
+      // visière en trois pans, collée aux facettes du crâne
+      bloc(.14,.075,.016,0x14171b,0,.01,.158,t);
+      [-1,1].forEach(s=>{bloc(.09,.075,.016,0x14171b,s*.11,.01,.12,t).rotation.y=s*.73});
+      [-.065,.065].forEach(x=>{bloc(.05,.03,.012,0xff3b30,x,.01,.168,t).material=new THREE.MeshBasicMaterial({color:0xff3b30})});
+      P(new THREE.CylinderGeometry(.11,.188,.045,8,1,false,Math.PI/8),0x6d7680,0,.17,0,t).scale.z=.9; // calotte
+      bloc(.022,.13,.022,0x3a3f47,0,.25,0,t);
+      [-1,1].forEach(s=>{P(new THREE.CylinderGeometry(.045,.045,.035,10),0x6d7680,s*.178,-.01,0,t).rotation.z=Math.PI/2});bloc(.055,.055,.055,OR,0,.32,0,t);
+      P(new THREE.CylinderGeometry(.199,.176,.2,8,1,false,Math.PI/8),0x6d7680,0,1.08,0,c).scale.z=.68; // plastron
+      P(new THREE.TorusGeometry(.055,.012,6,16),OR,0,1.06,.118,c);
+      [-.11,.11].forEach(x=>[1.01,1.15].forEach(y=>P(new THREE.SphereGeometry(.012,6,5),OR,x,y,.108,c)));
+      bloc(.07,.055,.02,OR,0,.86,.13,c); // boucle de ceinture
+      u.coudes.forEach(q=>{P(new THREE.IcosahedronGeometry(.052,1),0x3a3f47,0,0,0,q);P(new THREE.CylinderGeometry(.046,.04,.06,8),0x6d7680,0,-.18,0,q)});
+      u.genoux.forEach(q=>P(new THREE.CylinderGeometry(.07,.07,.025,8),OR,0,-.25,0,q));
+      bloc(.07,.07,.016,0x66e0ff,0,1.06,.118,c).material=new THREE.MeshBasicMaterial({color:0x66e0ff});
+      u.bras.forEach(b=>{P(new THREE.SphereGeometry(.105,8,5,0,Math.PI*2,0,Math.PI/2),0x6d7680,0,.005,0,b);P(new THREE.TorusGeometry(.102,.012,5,16),OR,0,.005,0,b).rotation.x=Math.PI/2});
       u.genoux.forEach(g=>bloc(.1,.1,.06,OR,0,0,.07,g));
     }
-    const epee=corpsR.userData.bras[0],bouclier=corpsR.userData.bras[1];
-    const lameR=groupe(0,0,0,corpsR.userData.mains[0]),ecu=groupe(0,0,.07,corpsR.userData.mains[1]);
-    bloc(.05,.05,.18,0x3a3f47,0,0,.02,lameR);bloc(.22,.05,.05,OR,0,0,.12,lameR);bloc(.07,.02,.7,0xd9dde2,0,0,.48,lameR);
-    bloc(.42,.52,.05,0x2f5f8f,0,.05,0,ecu);bloc(.12,.12,.03,OR,0,.05,.04,ecu);
+    const epee=corpsR.userData.bras[0],bouclier=fabriquerBouclier(corpsR);
+    fabriquerEpee(corpsR);
     // 5. forge
     bloc(.6,.5,.6,BOIS,222.6,1.05,18);bloc(1.1,.3,.5,FER,222.6,1.45,18);ronds.push([222.6,18,.8]);
     [[1.6,1.3,1.45],[.6,3.9,4.05]].forEach(([l,h,y])=>paver(bloc(l,h,l,0xffffff,227.6,y,20.9),tPierre,1.6,1.3).material.color.setHex(0xb39a90));bloc(.05,.6,.8,0x140c08,226.78,1.45,20.9);ronds.push([227.6,20.9,1.2]);
@@ -1257,6 +1632,24 @@ function creer(){
     const rebord=(x,z)=>!dansFosse(x,z)&&Math.hypot(x-cx,z-cz)<rx+.55&&!(x<cx&&Math.abs(z-cz)<1.1);
     bloque=(x,z)=>barriere(x,z)||rebord(x,z)||ronds.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||Math.hypot(x-robot.position.x,z-robot.position.z)<.9||
       touche(x,z)||(!porteOuverte&&dansPorte(x,z))||(x>xg-.3&&x<xf&&Math.abs(z-cz)<1.7); // la pièce est réservée au monstre
+    { // piédestal du choix de niveau, à gauche de l'escalier du robot
+      const x=217.3,z=11.4;
+      bloc(.75,.16,1.1,0x55545c,x,.08,z);bloc(.4,.75,.6,0x8a8a98,x,.52,z);
+      const dessus=groupe(x,.98,z);dessus.rotation.z=.4; // incliné vers le joueur
+      bloc(.7,.1,1.2,0x6b6a73,0,0,0,dessus);
+      [0x2f7be0,0x35a853,0xf08a1d].forEach((c,i)=>{
+        bloc(.3,.05,.3,c,0,.07,(i-1)*.37,dessus).material=new THREE.MeshBasicMaterial({color:c});
+      });
+      ronds.push([x,z,.6]);
+      objets.push({x,z,r:1.7,si:p=>p.y<.5,nom:()=>'Niveau du robot',faire:()=>{touches.clear();lacher();$('niveau-info').textContent='';$('niveau').hidden=false}});
+      $('niveau-fermer').onclick=()=>$('niveau').hidden=true;
+      $('niveau').querySelectorAll('[data-niveau]').forEach(b=>b.onclick=()=>{
+        const n=+b.dataset.niveau;
+        niveauRobot=n;Object.assign(robot.userData,{T:0,coup:0,suite:0,pause:0});
+        $('niveau').querySelectorAll('[data-niveau]').forEach((o,i)=>{o.textContent=['Entraînement','Normal','Difficile'][i]+(i===n?' ✓':'')});
+        $('niveau').hidden=true;
+      });
+    }
     animerSalle=(t,dt,p)=>{
       battantsCage.forEach(({g,sens})=>g.rotation.y+=((porteOuverte?sens*Math.PI/8:0)-g.rotation.y)*doux(.08,dt));
       grille.position.y+=((grilleOuverte?-3.8:-2)-grille.position.y)*doux(.08,dt);manche.rotation.z+=((grilleOuverte?2.3:.6)-manche.rotation.z)*doux(.15,dt);
@@ -1264,21 +1657,70 @@ function creer(){
       // si la cible arrive sur le joueur, elle le pousse au lieu de le traverser
       if(p.y>.5&&!demon.captif()&&touche(p.x,p.z)){const mx=mobile.position.x+.05;p.x=mx+(p.x<mx?-.46:.46)}
       const plafondCible=5.88-mobile.position.y;chariot.position.y=plafondCible;corde.scale.y=plafondCible-1.8;corde.position.y=(plafondCible+1.8)/2;
-      const pres=Math.hypot(p.x-227.5,p.z+12.8)<2.3&&p.y>.5;
+      const pres=!invisible&&Math.hypot(p.x-227.5,p.z+12.8)<2.3&&p.y>.5;
       arme.rotation.x=pres?-1-Math.max(0,Math.sin(t/130))*1.4:-.3;
       // le robot ne s'active que si un joueur est dans sa zone
-      const actif=p.x>=218.3&&p.z>8.4&&p.z<18.6&&p.y>.5,r=robot.position;
+      const actif=!invisible&&p.x>=218.3&&p.z>8.4&&p.z<18.6&&p.y>.5,r=robot.position;
       const vx=(actif?p.x:225)-r.x,vz=(actif?p.z:13.5)-r.z,d=Math.hypot(vx,vz);
-      if(d>(actif?1.7:.1)){
-        r.x=Math.max(219.3,Math.min(228,r.x+vx/d*1.6*dt));r.z=Math.max(9.4,Math.min(17.6,r.z+vz/d*1.6*dt));
+      // attaque puis garde : T avance seulement quand le joueur est à portée
+      const u=robot.userData,difficile=niveauRobot===2,hasardeux=niveauRobot>0;
+      // jamais 3 fois de suite la même attaque, même avec une protection au milieu
+      const hasard=()=>{
+        const h=u.historique||(u.historique=[]);let c=Math.floor(Math.random()*3);
+        if(h[0]===c&&h[1]===c)c=(c+1+Math.floor(Math.random()*2))%3;
+        u.historique=[c,h[0]];return c;
+      };
+      // le joueur se déplace-t-il ? (sert au niveau difficile)
+      const bouge=dt>0&&Math.hypot(p.x-(u.px??p.x),p.z-(u.pz??p.z))/dt>.5;u.px=p.x;u.pz=p.z;
+      const rythme=()=>{const [a,b,c,e,f]=RYTHMES[niveauRobot],plus=u.suit?(b-a)*.5:0;return [a,b+plus,c,e+plus,f]};
+      let R=rythme();
+      if(!actif){u.T=0;u.coup=0;u.suite=0;u.pause=0;u.suit=false;u.dash=0;u.serie=0}
+      else if(u.dash>0){ // ruée vers le joueur, puis nouvelle attaque
+        u.dash-=dt;
+        if(u.dash<=0||d<=1.8){u.dash=0;u.T=.001;u.suit=false;u.depuis=null;u.coup=hasardeux?hasard():((u.coup||0)+1)%3}
       }
-      robot.rotation.y=actif?Math.atan2(vx,vz):-Math.PI/2;
-      const phase=t%3000,garde=actif&&phase>1500;
-      const pas=d>(actif?1.7:.1)?Math.sin(t/150)*.5:0;
+      else if(u.T>0||d<2.4){
+        if(!u.T){u.suit=false;u.depuis=null;if(hasardeux)u.coup=hasard()}
+        u.T=(u.T||0)+dt;
+        // difficile : si le joueur bouge avant le coup, la lame reste placée 50 % plus longtemps
+        if(difficile&&bouge&&u.T<R[1])u.suit=true;
+        R=rythme();
+        const fin=R[3]+R[4];
+        // normal et difficile : après un coup, il enchaîne ou se protège, au hasard
+        // joueur éloigné à la fin d'un coup : il n'enchaîne pas, il se rue d'abord sur lui
+        // série limitée, ruées comprises : ensuite il se protège forcément
+        const premier=u.T>=fin&&u.T-dt<fin,auRetour=u.T>=R[3]&&u.T-dt<R[3];if(auRetour)u.serie=(u.serie||0)+1;
+        const reste=(u.serie||0)<(difficile?4:niveauRobot===1?3:2);
+        // enchaînement : le coup suivant part directement de la fin du précédent
+        if(auRetour&&hasardeux&&reste&&d<=2.6&&Math.random()<(difficile?.65:.55)){u.depuis=u.coup;u.coup=hasard();u.T=.001;u.suit=false}
+        else if(premier&&difficile&&d>2.6&&reste){u.dash=.3;u.T=0;u.suite=0;u.pause=0}
+        else if(hasardeux&&u.T>=fin&&!u.pause){
+          u.suite=0;u.pause=difficile?1.5+Math.random()*1.5:2.2+Math.random()*.8}
+        if(u.T>=fin+(hasardeux?u.pause||9:1.7)){u.T=0;u.pause=0;u.serie=0;if(difficile&&d>2.6)u.dash=.3;else if(!hasardeux)u.coup=((u.coup||0)+1)%3}
+      }
+      const T=u.T||0,enAttaque=T>0&&T<R[3]+R[4];
+      // lame placée : il ne tourne plus. En difficile, il suit le joueur jusqu'au début du coup
+      const fige=T>(difficile?R[1]:R[0])&&T<R[3];
+      const avance=!fige&&d>(actif?1.7:.1);
+      if(avance){
+        const marche=u.dash>0?Math.min(8*dt,Math.max(0,d-1.7)):(difficile?(enAttaque?1.85/2:1.85):niveauRobot===1?1.68:1.6)*dt;
+        r.x=Math.max(219.3,Math.min(228,r.x+vx/d*marche));r.z=Math.max(9.4,Math.min(17.6,r.z+vz/d*marche));
+      }
+      if(!fige)robot.rotation.y=actif?Math.atan2(vx,vz):-Math.PI/2;
+      const garde=actif&&(T>=R[3]+R[4]||performance.now()-(u.parade??-1e9)<600);
+      const pas=avance?Math.sin(t/150)*.5:0;
       corpsR.userData.jambes.forEach((j,i)=>j.rotation.x=i?-pas:pas);
-      epee.rotation.x=actif&&!garde&&d<2.4?-1-Math.max(0,Math.sin(phase/120))*1.3:-.25;
-      bouclier.rotation.x=garde?-1.35:-.2;
+      // garde de chevalier : montée rapide, épaule gauche en avant, appuis écartés
+      bouclier.k+=((garde?1:0)-bouclier.k)*doux(.16,dt);
+      // recul seulement après un dégât : mettre robot.userData.blessure=performance.now()
+      const k=bouclier.k,depuis=(performance.now()-(robot.userData.blessure??-1e9))/300,choc=depuis<1?Math.sin(depuis*Math.PI):0;
+      corpsR.rotation.set(.07*k-.08*choc,-.35*k,0);corpsR.position.y=-.035*k;
+      corpsR.userData.parties.tete.rotation.y=.3*k;
+      u.penche=(u.penche||0)+((u.dash>0?.35:0)-(u.penche||0))*doux(.2,dt);corpsR.rotation.x+=u.penche; // ruée : penché en avant
+      if(!pas){const jb=corpsR.userData.jambes;jb[0].rotation.x=.25*k;jb[1].rotation.x=-.3*k}
       FDPerso.plier(corpsR);
+      poserBouclier(corpsR,bouclier,choc);
+      poserAttaque(corpsR,u.coup||0,T,R,dt,u.depuis);
     };
   }
   // premier personnage : un vieil homme barbu, même modèle que les joueurs
@@ -1303,6 +1745,7 @@ function creer(){
   const el=rendu.domElement,doigts=new Map();let ecart=0;
   const distance=()=>{const [u,v]=[...doigts.values()];return Math.hypot(u.x-v.x,u.y-v.y)};
   el.onpointerdown=e=>{
+    if(e.pointerType!=='mouse'&&e.clientX<innerWidth/3&&!sx&&!sy){attraper(e);return}
     el.setPointerCapture(e.pointerId);
     doigts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(doigts.size===2)ecart=distance();
@@ -1392,6 +1835,7 @@ const MAIN={
   ZONE1:3.4,            // rayon de déclenchement autour du portail
   ZONE2:8.5,            // limite de chasse (2,5 fois la zone 1)
   VITESSE_JOUEUR:3.3,
+  COURSE:1.5,           // la course est 50 % plus rapide que la marche
   VITESSES:[1.25,1.15,1.05,.95], // selon le nombre de joueurs déjà capturés
   CAPTURES_MAX:4,
   AUTRE_SALLE:true,     // true : éjection dans l'autre salle ; false : retour dans la même salle
@@ -1408,7 +1852,7 @@ const LIEUX=[
   {x:0,z:-6.92,cap:0,bords:[-4.3,4.3,-5.8,6.2],entree:[0,-1.5],vol:[[0,0,1.5]],
     ronds:[[-3,-4,.95],[3,-4,.95],[-3,4,.95],[3,4,.95],[-2.1,-5.2,.8,1],[2.1,-5.2,.8,1]]},
   {x:195.08,z:0,cap:Math.PI/2,bords:[195.8,204.4,-6.1,6.1],entree:[199,.6],vol:[],
-    ronds:[[198.6,-4.6,1.35],[202.8,-4.6,1.35],[198.6,4.6,1.35],[202.8,4.6,1.35],[200.7,-4.6,.75,1],[200.7,4.6,.75,1],[196.8,-2.1,.75,1],[196.8,2.1,.75,1],[200.5,-1.8,.8,1]]}
+    ronds:[[198.6,-5.1,1.35],[202.8,-5.1,1.35],[198.6,5.1,1.35],[202.8,5.1,1.35],[200.7,-4.6,.75,1],[200.7,4.6,.75,1],[196.8,-2.1,.75,1],[196.8,2.1,.75,1],[200.5,-1.8,.8,1]]}
 ];
 function creerMain(hasard=Math.random){
   let numero=0,vus=new Set(),finis=new Set(),duree=0;
@@ -1502,6 +1946,7 @@ function creerMain(hasard=Math.random){
       }else{
         const q=joueurs.get(e.cible);
         const l=Math.hypot(q.x-e.x,q.z-e.z);
+        if(q.course)e.vitesse*=MAIN.COURSE; // le joueur visé court : la main accélère
         if(l>.02)avancer(q.x,q.z,e.vitesse*dt);
         const d=Math.hypot(q.x-e.x,q.z-e.z);
         if(d>.35)tourner(Math.atan2(q.x-e.x,q.z-e.z),dt*5);
@@ -1655,12 +2100,12 @@ const demon=(()=>{
     if(mode==='solo'){
       moi='moi';
       const p=perso.position;
-      return regles.maj(dt,new Map([['moi',{x:p.x,y:p.y,z:p.z,salle,occupe:!!cine||passage}]]));
+      return regles.maj(dt,new Map([['moi',{x:p.x,y:p.y,z:p.z,salle,course:perso.userData.court,occupe:!!cine||passage||enVol||invisible}]]));
     }
     moi=reseau.id();
     if(mode==='hote'){ // l'hôte arbitre pour tout le salon, avec les positions reçues
-      const p=perso.position,n=performance.now()/1000,js=new Map([[moi,{x:p.x,y:p.y,z:p.z,salle,occupe:!!cine||passage}]]);
-      reseau.distants.forEach((g,id)=>{const u=g.userData;js.set(id,{x:u.cible.x,y:u.cible.y,z:u.cible.z,salle:u.salle?1:0,occupe:!!u.occupe});regles.fini(id,u.finMain)});
+      const p=perso.position,n=performance.now()/1000,js=new Map([[moi,{x:p.x,y:p.y,z:p.z,salle,course:perso.userData.court,occupe:!!cine||passage||enVol||invisible}]]);
+      reseau.distants.forEach((g,id)=>{const u=g.userData;js.set(id,{x:u.cible.x,y:u.cible.y,z:u.cible.z,salle:u.salle?1:0,occupe:!!u.occupe,course:u.court});regles.fini(id,u.finMain)});
       const pas=Math.min(.2,Math.max(0,n-(horloge||n)));horloge=n;
       return regles.maj(pas,js);
     }
@@ -1911,7 +2356,7 @@ function placerCamera(p,dt){
   perso.visible=distVue*k>.55;
   const hauteur=salle?sol(p.x,p.z):solDepart(p.x,p.z);
   // hauteur lissée : plus de secousses dans les escaliers (saut direct après un portail)
-  p.y=Math.abs(hauteur-p.y)>1.5?hauteur:p.y+(hauteur-p.y)*Math.min(1,dt*9);
+  if(!enVol)p.y=Math.abs(hauteur-p.y)>1.5?hauteur:p.y+(hauteur-p.y)*Math.min(1,dt*9);
   cam.rotation.set(regard,angle,0,'YXZ');
   {
     const d=distVue*k,h=d*Math.cos(regard),loin=Math.min(1,d/1.8),haut=Math.max(.3,1.3-d*Math.sin(regard));
@@ -1920,7 +2365,7 @@ function placerCamera(p,dt){
   }
   const c=cam.position;
   // la caméra s'arrête devant le premier obstacle entre la tête et elle
-  if(distVue*k>.3){
+  if(distVue*k>.3&&!enVol){
     c.y=Math.min(c.y,5.7);
     tete.set(p.x,1.3+p.y,p.z);vers.subVectors(c,tete);
     const long=vers.length();vers.normalize();rayon.set(tete,vers);rayon.far=long+.3;
@@ -1969,11 +2414,23 @@ function boucle(t){
   }
   if(cine){animerCine(t,dt);return}
   const touche=(...c)=>c.some(k=>touches.has(k))?1:0;
+  const enCourse=()=>course||!!touche('ShiftLeft','ShiftRight');
   let x=sx+touche('KeyD','ArrowRight')-touche('KeyA','ArrowLeft');
   let z=sy+touche('KeyS','ArrowDown')-touche('KeyW','ArrowUp');
   const n=Math.hypot(x,z);
   const co=Math.cos(angle),si=Math.sin(angle);
   [x,z]=[x*co+z*si,z*co-x*si];
+  if(enVol){
+    const q=perso.position,v=6*dt/Math.max(1,n);
+    q.x+=x*v;q.z+=z*v;
+    q.y+=(hautBas+touche('Space')-touche('ShiftLeft','KeyC'))*4*dt;
+    if(n>.15)perso.rotation.y=Math.atan2(x,z);
+    vitesse=0;jambes.forEach(m=>m.rotation.x=0);
+    placerCamera(q,dt);animerDecor(t,dt,q);
+    cible=null;agir.hidden=true;info.textContent='';
+    finImage(t,dt,{legs:[0,0],arms:perso.userData.bras.map(b=>b.rotation.x),walking:false});
+    return;
+  }
   if(n>.15){
     if(n>1){x/=n;z/=n}
     const q=perso.position;
@@ -1982,7 +2439,7 @@ function boucle(t){
     const ecole=(u,v)=>{
       const dedans=(u>=195.5&&u<=204.8&&Math.abs(v)<=6.45)||(ouverte&&u>204.4&&u<205.6&&Math.abs(v)<1.3)||(u>=205.6&&u<=228.5&&Math.abs(v)<=25.45);
       return dedans&&Math.hypot(u-pnj.position.x,v-pnj.position.z)>.8&&
-        !tubes.some(([a,b])=>Math.hypot(u-a,v-b)<1.4||(Math.abs(u-a)<.6&&Math.abs(v-b+Math.sign(b)*1.3)<.35))&&
+        !tubes.some(([a,b])=>Math.hypot(u-a,v-b)<1.4||(Math.abs(u-a)<.6&&Math.abs(v-b+Math.sign(b)*2.1)<.35))&&
         !(Math.abs(u-200.7)<.75&&Math.abs(Math.abs(v)-4.6)<.75)&&!(Math.abs(u-196.8)<.8&&Math.abs(Math.abs(v)-2.1)<.8)&&!(u<196.2&&Math.abs(Math.abs(v)-2.2)<.8)&&
         !(ouverte&&u>204.9&&u<206.9&&Math.abs(Math.abs(v)-1.7)<.35)&&Math.abs(sol(u,v)-sol(q.x,q.z))<=.25&&!bloque(u,v);
     };
@@ -1993,7 +2450,7 @@ function boucle(t){
     const large=(u,v)=>[0,1,2,3,4,5,6,7].every(i=>mur(u+Math.cos(i*Math.PI/4)*.19,v+Math.sin(i*Math.PI/4)*.19));
     const coince=!large(q.x,q.z);
     const libre=(u,v)=>zone(u,v)&&(coince||large(u,v));
-    const m=Math.min(1,n),voulu=3.3*m;
+    const m=Math.min(1,n),voulu=3.3*(enCourse()?MAIN.COURSE:1)*m;
     vitesse+=(voulu-vitesse)*Math.min(1,dt*8);
     const d=Math.hypot(x,z)||1;x/=d;z/=d;
     const u=q.x+x*vitesse*dt;if(libre(u,q.z))q.x=u;
@@ -2001,8 +2458,9 @@ function boucle(t){
     perso.rotation.y=Math.atan2(x,z);
   }
   if(n<=.15)vitesse=0;
+  perso.userData.court=n>.15&&enCourse();
   foulee+=dt*vitesse*4.2;
-  ampleur+=((vitesse?Math.min(.62,.18+vitesse*.14):0)-ampleur)*Math.min(1,dt*10);
+  ampleur+=((vitesse?Math.min(vitesse>3.6?.8:.62,.18+vitesse*.14):0)-ampleur)*Math.min(1,dt*10);
   const pas=Math.sin(foulee)*ampleur;
   jambes[0].rotation.x=pas;jambes[1].rotation.x=-pas;
   perso.userData.bras.forEach((b,i)=>b.rotation.x=i?pas*.75:-pas*.75);
@@ -2054,14 +2512,23 @@ function teleporter(){
     passage=false;flash.style.opacity=0;
   },450);
 }
-function lacher(){sx=sy=0;boule.style.transform=''}
+let course=false;
+$('courir').onclick=e=>{course=!course;e.currentTarget.textContent='Courir : '+(course?'oui':'non');e.currentTarget.setAttribute('aria-pressed',course);e.currentTarget.blur()};
+function lacher(){sx=sy=0;boule.style.transform='';stick.style.left=stick.style.top=stick.style.bottom=''}
+// le joystick vient se centrer sous le doigt posé dans le tiers gauche
+function attraper(e){
+  const r=j.getBoundingClientRect();
+  stick.style.left=(e.clientX-r.left-stick.offsetWidth/2)+'px';
+  stick.style.top=(e.clientY-r.top-stick.offsetHeight/2)+'px';stick.style.bottom='auto';
+  stick.setPointerCapture(e.pointerId);glisser(e);
+}
 function glisser(e){
   const r=stick.getBoundingClientRect();
   let x=(e.clientX-r.left-r.width/2)/45,y=(e.clientY-r.top-r.height/2)/45;
   const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}
   sx=x;sy=y;boule.style.transform=`translate(${x*37}px,${y*37}px)`;
 }
-stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);glisser(e)};
+stick.onpointerdown=attraper;
 stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))glisser(e)};
 stick.onlostpointercapture=lacher;
 addEventListener('keydown',e=>{if(!j.hidden){touches.add(e.code);if(e.code.startsWith('Arrow'))e.preventDefault()}});
@@ -2070,13 +2537,13 @@ addEventListener('blur',()=>touches.clear());
 
 $('jouer').onclick=()=>{
   if(!profile){pendingStart=true;$('identite').hidden=false;return}
-  $('admin').hidden=true;$('profil-badge').hidden=true;
+  $('admin').hidden=true;$('profil-badge').hidden=true;$('niveau').hidden=true;
   a.hidden=true;j.hidden=false;
   cancelAnimationFrame(anim); // jamais deux boucles à la fois
   try{
     if(!perso)creer();
     else if(perso.userData.apparence.genre!==genrePerso)changerPerso(genrePerso);
-    salle=0;passage=false;ouverte=false;parle=false;cine=null;tp=-1e9;eloigne=true;demon.reinit();perso.position.set(0,0,0);perso.rotation.y=Math.PI;angle=0;regard=-.75;dist=distVue=5;fps=false;
+    salle=0;passage=false;ouverte=false;parle=false;cine=null;poserRepos();tp=-1e9;eloigne=true;demon.reinit();perso.position.set(0,0,0);perso.rotation.y=Math.PI;angle=0;regard=-.75;dist=distVue=3.8;fps=false;voler(false,false);
     avant=performance.now();anim=requestAnimationFrame(boucle);
   }catch(e){console.error(e);info.textContent='La 3D n’a pas pu se charger sur cet appareil.'}
 };
@@ -2288,7 +2755,7 @@ const reseau=(()=>{
       const g=avatar(id,state.genre==='femme'?'femme':'homme'),u=g.userData;let visible=state.salle===salle;const nouveau=visible&&!g.visible&&!demon.tient(id);
       mettrePseudo(g,state.pseudo||'Joueur');
       recevoirChat(u,state.pseudo||'Joueur',state.chat);
-      u.salle=state.salle;u.occupe=state.cinematic;u.versionMain=state.versionMain;u.finMain=state.finMain;
+      u.salle=state.salle;u.occupe=state.cinematic;u.court=!!state.running;u.versionMain=state.versionMain;u.finMain=state.finMain;
       if(!hote&&!mainServeur&&state.main){recuHote=performance.now();demon.recevoir(state.main)}
       if(demon.tient(id))visible=g.visible; // tenu par la main : c'est elle qui le place
       g.visible=visible;
@@ -2341,7 +2808,7 @@ const reseau=(()=>{
         socket.emit('player:state',{
           x:perso.position.x,y:perso.position.y,z:perso.position.z,rotation:perso.rotation.y,salle,
           genre:genrePerso,pseudo:profile?profile.pseudo:'Joueur',
-          legs:pose.legs,arms:pose.arms,cinematic:!!pose.cinematic,walking:!!pose.walking,
+          legs:pose.legs,arms:pose.arms,cinematic:!!pose.cinematic||invisible,walking:!!pose.walking,running:!!perso.userData.court,
           versionMain:1,finMain,main:demon.etatHote()||undefined,
           chat:envois.filter(m=>t-m.a<8000).map(({n,texte})=>({n,texte}))
         });
