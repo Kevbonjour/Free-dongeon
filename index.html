@@ -60,7 +60,23 @@ body:has(#dessin:not([hidden])) :is(#profil-badge,#admin){display:none}
 #boule{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:var(--rune);pointer-events:none}
 #essai{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--haut) + .8rem);font-size:1rem;white-space:nowrap}
 #vol{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--haut) + 4rem);font-size:1rem;white-space:nowrap}
-#niveau{z-index:30}
+#niveau,#coffre{z-index:30}
+#coffre-parties{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;width:min(100%,40rem)}
+#coffre-parties section{min-width:0;text-align:center}
+.cases{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:max-content;align-content:start;gap:.35rem;box-sizing:border-box;padding:.4rem;border:2px solid #d4ab4c;border-radius:.4rem;background:#000}
+.cases i{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;font-style:normal;font-size:1.5rem;color:#fff;aspect-ratio:1;border:1px solid #6b5a38;border-radius:.3rem;background:#17130d}
+.cases i[data-nombre]::after{content:attr(data-nombre);position:absolute;right:.15rem;bottom:0;font-size:.7rem}
+#sac-fenetre{z-index:30}
+#sac-fenetre:not([hidden]){flex-direction:row;align-items:stretch;gap:.8rem;overflow:hidden}
+#fiche-gauche{flex:0 0 33.333%;min-width:0;display:flex;flex-direction:column;gap:.5rem}
+#fiche-perso{flex:1;min-height:0;width:100%;touch-action:none;cursor:grab;border:2px solid #d4ab4c;border-radius:.4rem;background:#0b0e18}
+#fiche-stats{display:grid;grid-template-columns:1fr auto;gap:.2rem .5rem;margin:0;padding:.5rem;border:2px solid #d4ab4c;border-radius:.4rem;color:#fff;font-size:.9rem}
+#fiche-stats dd{margin:0}
+#fiche-droite{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.8rem;overflow-y:auto}
+#fiche-droite>*{flex-shrink:0}
+#fiche-droite .cases{width:min(100%,30rem)}
+#sac{position:absolute;right:1.5rem;bottom:calc(var(--bas) + 13rem);font-size:1.8rem;touch-action:none;-webkit-touch-callout:none}
+#coffre>button{flex-shrink:0}
 #niveau h2{font:2.2rem "Pirata One",Georgia,serif}
 #niveau button{width:min(100%,18rem);flex-shrink:0}
 #fantome{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--haut) + 7rem);font-size:1.1rem;padding:.3rem .8rem;white-space:nowrap}
@@ -68,6 +84,8 @@ body:has(#dessin:not([hidden])) :is(#profil-badge,#admin){display:none}
 #monter{bottom:calc(var(--bas) + 11.5rem)}
 #descendre{bottom:calc(var(--bas) + 8rem)}
 #agir{position:absolute;right:1.5rem;bottom:calc(var(--bas) + 3rem);touch-action:none;font-size:1.5rem}
+#epee,#attaque{position:absolute;right:1.5rem;bottom:calc(var(--bas) + 13rem);font-size:1.2rem;touch-action:none;-webkit-touch-callout:none}
+#attaque{bottom:calc(var(--bas) + 18rem)}
 #courir{position:absolute;right:1.5rem;bottom:calc(var(--bas) + 8rem);font-size:1.2rem;touch-action:none;-webkit-touch-callout:none}
 #flash{position:absolute;inset:0;background:radial-gradient(circle,#fff,#a040ff 40%,#14041f);opacity:0;pointer-events:none;transition:opacity .4s}
 
@@ -152,6 +170,25 @@ body:has(#jeu:not([hidden])) #admin{top:calc(var(--haut) + 7rem)}
 <div id="jeu" hidden>
   <div id="flash"></div>
   <p id="info"></p>
+  <div id="coffre" class="fenetre" hidden role="dialog" aria-labelledby="coffre-titre">
+    <h2 id="coffre-titre">Coffre</h2>
+    <div id="coffre-parties">
+      <section><h3>Inventaire</h3><div id="inventaire" class="cases"></div></section>
+      <section><h3>Coffre</h3><div id="coffre-liste" class="cases"></div></section>
+    </div>
+    <button type="button" id="coffre-fermer">Fermer</button>
+  </div>
+  <div id="sac-fenetre" class="fenetre" hidden role="dialog" aria-label="Personnage et inventaire">
+    <div id="fiche-gauche">
+      <canvas id="fiche-perso" aria-label="Ton personnage, glisse pour le tourner"></canvas>
+      <dl id="fiche-stats"><dt>Vie</dt><dd>—</dd><dt>Attaque</dt><dd>—</dd><dt>Défense</dt><dd>—</dd><dt>Vitesse</dt><dd>—</dd></dl>
+    </div>
+    <div id="fiche-droite">
+      <h2>Inventaire</h2>
+      <div id="sac-cases" class="cases"></div>
+      <button type="button" id="sac-fermer">Fermer</button>
+    </div>
+  </div>
   <div id="niveau" class="fenetre" hidden role="dialog" aria-labelledby="niveau-titre">
     <h2 id="niveau-titre">Niveau du robot</h2>
     <button type="button" data-niveau="0" style="background:#2563b0">Entraînement ✓</button>
@@ -163,6 +200,9 @@ body:has(#jeu:not([hidden])) #admin{top:calc(var(--haut) + 7rem)}
   <button id="retour">Retour</button>
   <div id="stick"><div id="boule"></div></div>
   <button id="agir" hidden>Interagir</button>
+  <button id="sac" type="button" aria-label="Sac (inventaire)">🎒</button>
+  <button id="epee" type="button" hidden>Épée</button>
+  <button id="attaque" type="button" hidden>Attaquer</button>
   <button id="courir" type="button" aria-pressed="false">Courir : non</button>
   <button id="essai">Perso : homme</button>
   <button id="vol" type="button" hidden>Voler</button>
@@ -458,6 +498,46 @@ function interagir(){if(cible&&!j.hidden)cible.faire()}
 agir.onpointerdown=interagir;
 agir.onclick=e=>{if(!e.detail)interagir()};
 addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat)interagir()});
+// inventaire du joueur : 12 cases, vides pour le moment (même contenu dans le sac et les coffres)
+['sac-cases','inventaire','coffre-liste'].forEach(id=>$(id).replaceChildren(...Array.from({length:16},()=>document.createElement('i'))));
+// aperçu 3D du personnage : on le tourne en glissant le doigt
+let fiche=null;
+function dessinerFiche(){
+  if($('sac-fenetre').hidden){fiche.actif=false;return}
+  const c=fiche.rendu.domElement,l=c.clientWidth,h=c.clientHeight;
+  if(l&&h){
+    fiche.rendu.setSize(l,h,false);fiche.camera.aspect=l/h;fiche.camera.updateProjectionMatrix();
+    const d=Math.max(fiche.haut,fiche.large/fiche.camera.aspect)*.62/Math.tan(15*Math.PI/180);
+    fiche.camera.position.set(0,fiche.haut/2,d);fiche.camera.lookAt(0,fiche.haut/2,0);
+    fiche.rendu.render(fiche.scene,fiche.camera);
+  }
+  requestAnimationFrame(dessinerFiche);
+}
+function preparerFiche(){
+  const T=THREE,canvas=$('fiche-perso');
+  if(!fiche){
+    fiche={scene:new T.Scene(),camera:new T.PerspectiveCamera(30,1,.1,50),rendu:new T.WebGLRenderer({canvas,antialias:true,alpha:true})};
+    fiche.rendu.setPixelRatio(Math.min(devicePixelRatio,2));
+    const soleil=new T.DirectionalLight(0xffffff,.7);soleil.position.set(2,3,4);
+    fiche.scene.add(new T.AmbientLight(0xffffff,.65),soleil);
+    let x=null;
+    canvas.onpointerdown=e=>{x=e.clientX;canvas.setPointerCapture(e.pointerId)};
+    canvas.onpointermove=e=>{if(x==null)return;fiche.modele.rotation.y+=(e.clientX-x)*.012;x=e.clientX};
+    canvas.onpointerup=canvas.onpointercancel=()=>x=null;
+  }
+  if(fiche.modele)fiche.scene.remove(fiche.modele);
+  fiche.modele=FDPerso.creer({genre:genrePerso});FDPerso.plier(fiche.modele);
+  const t=new T.Box3().setFromObject(fiche.modele).getSize(new T.Vector3());
+  fiche.haut=t.y;fiche.large=Math.max(t.x,t.z);fiche.scene.add(fiche.modele);
+}
+const ouvrirSac=()=>{touches.clear();lacher();$('sac-fenetre').hidden=false;preparerFiche();if(!fiche.actif){fiche.actif=true;dessinerFiche()}};
+$('sac').onclick=e=>{e.currentTarget.blur();ouvrirSac()};
+$('sac-fermer').onclick=()=>$('sac-fenetre').hidden=true;
+addEventListener('keydown',e=>{if(e.code!=='KeyI'||e.repeat||e.target.tagName==='INPUT'||$('sac').hidden||!$('sac').offsetParent)return;if($('sac-fenetre').hidden)ouvrirSac();else $('sac-fenetre').hidden=true});
+const majEpee=()=>{basculerEpee();$('epee').textContent=epeeJoueur?'Ranger':'Épée';$('attaque').hidden=!epeeJoueur};
+$('epee').onclick=e=>{majEpee();e.currentTarget.blur()};
+$('attaque').onpointerdown=e=>{e.preventDefault();attaquer()};
+addEventListener('keydown',e=>{if(e.repeat||$('epee').hidden||!$('epee').offsetParent||e.target.tagName==='INPUT')return;if(e.code==='KeyR')majEpee();if(e.code==='KeyF')attaquer()});
 const flash=$('flash');
 function zoomer(f){
   if(fps){
@@ -685,6 +765,11 @@ function encaisserRobot(robot){
   if(niveauRobot===2&&Math.random()<.05){robot.userData.parade=performance.now();return false} // 5 % : il pare
   robot.userData.blessure=performance.now();return true;
 }
+// mannequin à épée : 0,1 % de parade (à appeler à chaque coup qui le touche)
+function encaisserBretteur(soldat){
+  if(Math.random()<.001){soldat.userData.parade=performance.now();return false}
+  return true;
+}
 // ===== attaques à l'épée : placer la lame, la montrer, puis frapper =====
 // pose : [bras, avant-bras, direction de la lame, plat de la lame, torsion du buste, penché]
 // le tranchant est toujours perpendiculaire au plat : il part donc face à la cible
@@ -723,6 +808,73 @@ function poserAttaque(modele,coup,temps,[pose,debut,duree,retour,dureeRetour],dt
   const avant=modele.userData.fluide||(modele.userData.fluide=[bras,coude,main].map(o=>o.quaternion.clone()));
   [bras,coude,main].forEach((o,i)=>{avant[i].slerp(o.quaternion,doux(.5,dt));o.quaternion.copy(avant[i])});
   modele.rotation.y+=a[4]+(b[4]-a[4])*k;modele.rotation.x+=a[5]+(b[5]-a[5])*k;
+}
+// ===== épée du joueur : R ou bouton pour l'équiper, F ou bouton pour attaquer =====
+const coffres=[];
+let slime=null;
+// premier monstre : slime bleu inoffensif (face vers +z, rayon 1 avant mise à l'échelle)
+function creerSlime(){
+  const T=THREE,g=new T.Group(),corps=new T.Group();g.add(corps);
+  const gelee=new T.MeshPhongMaterial({color:0x1e86ff,emissive:0x0a3a99,specular:0xbfefff,shininess:90,flatShading:true,transparent:true,opacity:.85});
+  const geo=new T.IcosahedronGeometry(1,2),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<0){p.setY(i,y*.18);p.setX(i,p.getX(i)*1.05);p.setZ(i,p.getZ(i)*1.05)}}
+  geo.computeVertexNormals();
+  const ajouter=(parent,ge,m)=>{const o=new T.Mesh(ge,m);o.userData.passe=true;parent.add(o);return o};
+  ajouter(corps,geo,gelee).position.y=.19;
+  // visage posé sur la surface du dôme
+  const uni=c=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide});
+  const poser=(ge,c,x,y,saillie=1.02)=>{const n=new T.Vector3(x,y,Math.sqrt(1-x*x-y*y)),o=ajouter(corps,ge,uni(c));
+    o.position.copy(n).multiplyScalar(saillie);o.position.y+=.19;o.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),n);return o};
+  [-.36,.36].forEach(x=>poser(new T.TorusGeometry(.13,.035,6,16,Math.PI),0x14123a,x,.28)); // yeux fermés joyeux
+  poser(new T.CircleGeometry(.18,20,Math.PI,Math.PI),0x14123a,0,.18,1.03);
+  poser(new T.CircleGeometry(.1,16),0xff5fa8,0,.05,1.045).scale.y=.6;
+  [-.6,.6].forEach(x=>poser(new T.CircleGeometry(.12,16),0xff6fc0,x,.12,1.03).scale.y=.65);
+  const gouttes=[[-.95,1.05,.17],[-1.2,.65,.09],[1,.9,.11],[1.25,.45,.07]].map(([x,y,r])=>{
+    const o=ajouter(g,new T.IcosahedronGeometry(r,1),gelee);o.position.set(x,y,0);o.userData.y=y;return o});
+  g.userData={anime:true,corps,gouttes};return g;
+}
+function animerSlime(t,dt){
+  const {gouttes,bouger}=slime.userData;bouger(dt);
+  gouttes.forEach((o,i)=>o.position.y=o.userData.y+Math.sin(t/500+i*1.7)*.08);
+}
+let bretteur=null,epeeJoueur=false,coupJoueur=0,debutCoup=null,coupDemande=false;
+const RYTHME_JOUEUR=[.16,.19,.19,.46,.26];
+function basculerEpee(){epeeJoueur=!epeeJoueur;debutCoup=null;coupDemande=false}
+function attaquer(){if(epeeJoueur)coupDemande=true}
+function animerEpeeJoueur(t,dt,perso,immobile){
+  const u=perso.userData,r=perso.rotation;
+  // retire la torsion du buste posée à l'image précédente
+  if(u.tors){if(r.y===u.tors.apres)r.y=u.tors.avant;r.x=0;u.tors=null}
+  if(epeeJoueur&&!u.epee)u.epee=fabriquerEpee(perso);
+  if(!epeeJoueur){
+    if(u.epee){const main=u.mains[0];main.remove(u.epee);main.children.forEach(m=>m.visible=true);u.epee=u.fluide=null;
+      [u.bras[0],u.coudes[0],main,u.bras[1],u.coudes[1]].forEach(o=>o.rotation.set(0,0,0))}
+    return;
+  }
+  const R=RYTHME_JOUEUR,fin=R[3]+R[4];
+  if(coupDemande&&debutCoup==null){debutCoup=t;coupDemande=false;u.touche=false}
+  let temps=debutCoup==null?99:(t-debutCoup)/1000;
+  if(temps>=fin){if(debutCoup!=null)coupJoueur=(coupJoueur+1)%3;debutCoup=null;temps=99}
+  const lisse=k=>(k=Math.max(0,Math.min(1,k)),k*k*(3-2*k));
+  // élan (on arme le coup) puis frappe (tout le corps suit)
+  const elan=temps<R[1]?lisse(temps/R[0]):0;
+  const frappe=temps<R[1]?0:temps<R[3]?lisse((temps-R[1])/R[2]):1-lisse((temps-R[3])/R[4]);
+  r.order='YXZ';const avant=r.y;
+  poserAttaque(perso,coupJoueur,temps,R,dt);
+  u.tors={avant,apres:r.y};
+  // bras libre : en garde devant, puis jeté en arrière pour l'équilibre
+  u.bras[1].rotation.set(-.55-.35*elan+.95*frappe,0,.28+.45*frappe);
+  u.coudes[1].rotation.x=-1+.55*frappe;
+  if(immobile){ // appuis : garde, poids en arrière, puis fente du pied droit
+    u.jambes[0].rotation.x=-.24+.12*elan-.45*frappe;u.genoux[0].rotation.x=.3+.45*frappe;
+    u.jambes[1].rotation.x=.2+.08*elan+.3*frappe;u.genoux[1].rotation.x=.2-.1*frappe;
+  }
+  // au milieu de la frappe, le mannequin à épée est-il touché ?
+  if(bretteur&&!u.touche&&temps>=R[1]+R[2]/2&&temps<R[3]){
+    u.touche=true;
+    const c=bretteur.poteau.getWorldPosition(new THREE.Vector3()),dx=c.x-perso.position.x,dz=c.z-perso.position.z;
+    if(Math.hypot(dx,dz)<1.8&&Math.cos(Math.atan2(dx,dz)-avant)>.4)encaisserBretteur(bretteur.soldat);
+  }
 }
 // identité (pseudo + genre) et mode test administrateur
 const PROFILE_KEY='free-dungeon.identity.v1',ADMIN_KEY='free-dungeon.admin.local.v1',ADMIN_PIN='2007';
@@ -799,7 +951,7 @@ function voler(actif,revenir=true){
   majInvisible();
   $('vol').hidden=essai.hidden;$('vol').textContent=actif?'Arrêter de voler':'Voler';
   $('monter').hidden=$('descendre').hidden=!actif;
-  $('courir').hidden=actif;
+  $('courir').hidden=actif;$('sac').hidden=actif;$('epee').hidden=true;$('attaque').hidden=true;
 }
 $('vol').onclick=e=>{if(perso&&!cine&&!passage&&!demon.captif())voler(!enVol);e.currentTarget.blur()};
 [['monter',1],['descendre',-1]].forEach(([id,sens])=>{
@@ -1433,7 +1585,22 @@ function creer(){
       cercle(.17,0xa8352c,.23);cercle(.11,0xe8dcc0,.24);cercle(.05,0xa8352c,.25);
       return g;
     };
-    mannequin(224.3,-8.6);mannequin(224.3,-4);
+    const pailles=[mannequin(224.3,-8.6),mannequin(224.3,-4)];
+    // tapis de sable, paille tombée, botte de foin et tonneau derrière chaque mannequin
+    const socle=g=>{
+      rond(.85,.9,.03,0x8a7450,0,.015,0,g);
+      for(let i=0;i<18;i++){const a=i*2.4,r=.3+(i%5)*.11;bloc(.16,.015,.02,0xe0c069,Math.cos(a)*r,.04,Math.sin(a)*r,g).rotation.y=a*1.7}
+    };
+    pailles.forEach((g,n)=>{
+      socle(g);
+      bloc(.6,.34,.36,0xc9a84e,-.45,.17,-.65,g);[-.6,-.3].forEach(x=>bloc(.04,.36,.38,0x6b4a2c,x,.17,-.65,g));
+      rond(.2,.2,.55,0x6e4526,.55,.28,-.6,g);[.1,.45].forEach(y=>rond(.215,.215,.04,0x55504a,.55,y,-.6,g));
+      // ceinture, boucle, pièces recousues, entailles et flèches
+      rond(.265,.265,.1,0x4a3120,0,1.02,0,g).scale.z=.75;bloc(.11,.11,.04,0xd4ab4c,0,1.02,.2,g);
+      bloc(.17,.17,.02,0x8a6a42,n?.15:-.15,1.55,.215,g).rotation.z=.25;
+      [[.12,1.18,.6],[-.14,1.22,-.8],[.04,2.0,.3]].forEach(([x,y,a])=>bloc(.2,.016,.012,0x2a1a10,x,y,y>1.9?.225:.215,g).rotation.z=a);
+      [[.1,1.42],[n?-.14:.18,1.62]].forEach(([x,y])=>{bloc(.018,.018,.38,0x6e4526,x,y,.4,g);bloc(.08,.012,.09,0xa8352c,x,y,.56,g);bloc(.012,.08,.09,0xe8dcc0,x,y,.56,g)});
+    });
     // le bretteur : un vrai perso sans jambes, planté sur son poteau
     const poteau=groupe(227.5,.8,-6.3);poteau.rotation.y=vers(227.5,-6.3);poteau.userData.anime=true;ronds.push([227.5,-6.3,.6]);
     bloc(.7,.12,.14,BOIS,0,.06,0,poteau);bloc(.14,.12,.7,BOIS,0,.06,0,poteau);rond(.1,.12,.86,BOIS,0,.43,0,poteau);
@@ -1451,9 +1618,33 @@ function creer(){
       bloc(.13,.04,.13,0x4a3120,0,1.25,0,c);
       for(let i=0;i<7;i++)bloc(.016,.12,.016,0xe0c069,(i-3)*.045,.6,.08,c).rotation.z=(i-3)*.12;
     }
-    const arme=soldat.userData.bras[1];arme.rotation.x=-.3;
-    const lame=groupe(0,0,0,soldat.userData.mains[1]);
-    bloc(.05,.05,.2,0x4a3120,0,0,.02,lame);bloc(.24,.05,.05,OR,0,0,.13,lame);bloc(.07,.02,.8,0xd9dde2,0,0,.55,lame);
+    {const t=soldat.userData.parties.tete,c=soldat.userData.parties.corps;
+      // casque, plastron, ceinture et épaulières
+      const casque=new THREE.Mesh(new THREE.SphereGeometry(.2,12,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhongMaterial({color:0x8d9298,shininess:60}));
+      casque.position.y=.06;t.add(casque);bloc(.04,.14,.03,0x6b6660,0,.04,.19,t);
+      bloc(.32,.34,.05,0x6e4526,0,.96,.13,c);bloc(.34,.07,.06,0x4a3120,0,.74,.12,c);bloc(.08,.08,.03,OR,0,.74,.16,c);
+      [-.11,.11].forEach(x=>[.84,1.08].forEach(y=>bloc(.03,.03,.02,0xd4ab4c,x,y,.165,c)));
+      soldat.userData.bras.forEach(br=>boule(.11,0x8d9298,0,0,0,br,.7));
+    }
+    socle(poteau);
+    // râtelier d'épées en bois derrière le bretteur
+    [-.6,.6].forEach(x=>bloc(.09,1.1,.09,BOIS,x,.55,-.85,poteau));[.35,.95].forEach(y=>bloc(1.3,.08,.08,BOIS,0,y,-.85,poteau));
+    [-.35,0,.35].forEach(x=>{bloc(.07,.75,.03,0xa9763f,x,.62,-.78,poteau);bloc(.22,.05,.05,0x6e4526,x,1,-.78,poteau);bloc(.045,.2,.045,0x4a3120,x,1.12,-.78,poteau)});
+    fabriquerEpee(soldat);bretteur={soldat,poteau};
+    // attaque comme le robot en entraînement, puis 5 s de pause
+    const PAUSE_BRETTEUR=5;
+    const animerBretteur=(t,dt,pres)=>{
+      const u=soldat.userData,rythme=RYTHMES[0],fin=rythme[3]+rythme[4];
+      if(u.depart==null&&pres&&t>=(u.libre||0))u.depart=t;
+      let temps=u.depart==null?99:(t-u.depart)/1000;
+      if(u.depart!=null&&temps>=fin){u.depart=null;u.libre=t+PAUSE_BRETTEUR*1000;u.coup=((u.coup||0)+1)%3;temps=99}
+      soldat.rotation.set(0,0,0);
+      // parade : lame en travers devant lui pendant 0,6 s
+      if(performance.now()-(u.parade??-1e9)<600){
+        const garde=[[-.3,-.5,.8],[.6,.25,.75],[1,.35,0],[0,0,1],0,-.08];
+        ATTAQUES[3]=[garde,garde];poserAttaque(soldat,3,(rythme[0]+rythme[1])/2,rythme,dt);
+      }else poserAttaque(soldat,u.coup||0,temps,rythme,dt);
+    };
 
     // 3. fosse : cage, porte devant l'escalier et pièce du futur monstre
     // cage en arc de cercle au-dessus de la fosse, ouverte côté escaliers
@@ -1493,15 +1684,15 @@ function creer(){
     objets.push({x:x0,z:cz,r:1.9,si:p=>p.y>-1,nom:()=>porteOuverte?'Fermer la porte':'Ouvrir la porte',
       faire:()=>{if(porteOuverte&&dansPorte(perso.position.x,perso.position.z))return;porteOuverte=!porteOuverte}});
     // petite pièce creusée en face de l'escalier (futur monstre d'entraînement)
-    const xg=cx+rx*Math.cos(ouv),xf=xg+2.4,xm=(xg+xf)/2;
+    const xg=cx+rx*Math.cos(ouv),xf=xg+3.6,xm=(xg+xf)/2;
     const mur=(l,h,pr,x,y,z)=>couvrir(bloc(l,h,pr,0xffffff,x,y,z),tPierre,Math.max(l,pr)/4,h/4);
-    couvrir(bloc(xf-xg,.1,3.4,0xffffff,xm,-2.05,cz),tTerre,.8,1);
-    mur(xf-xg,.12,3.4,xm,-.08,cz);mur(.2,2,3.6,xf+.1,-1,cz);
-    [-1,1].forEach(c=>mur(xf-xg,2,.2,xm,-1,cz+c*1.7));
+    couvrir(bloc(xf-xg,.1,5.6,0xffffff,xm,-2.05,cz),tTerre,.8,1);
+    mur(xf-xg,.12,5.6,xm,-.08,cz);mur(.2,2,5.8,xf+.1,-1,cz);
+    [-1,1].forEach(c=>{mur(xf-xg,2,.2,xm,-1,cz+c*2.8);mur(.2,2,1.1,xg+.1,-1,cz+c*2.25)});
     const linteau=new THREE.Mesh(new THREE.CylinderGeometry(rx,rx,.3,12,1,true,Math.PI/2-ouv,2*ouv),new THREE.MeshLambertMaterial({color:0x6b655a,side:THREE.DoubleSide}));
     linteau.position.set(cx,-.15,cz);scene.add(linteau);
     // sa grille (comme le dessin : 4 colonnes et une traverse), elle descend dans le sol
-    let grilleOuverte=false;
+    let grilleOuverte=false; // fermée au départ : les joueurs l’ouvrent avec le levier
     const grille=groupe(xg,-2,cz);grille.userData.anime=true;
     for(let n=-2;n<=2;n++)bloc(.1,1.7,.1,FER,0,.85,n*.78,grille);
     [.06,.9,1.68].forEach(y=>bloc(.12,.1,3.22,FER,0,y,0,grille));
@@ -1511,15 +1702,79 @@ function creer(){
     const manche=groupe(xl-.22,-1.05,zl);manche.userData.anime=true;manche.rotation.z=.6;
     bloc(.09,.6,.09,BOIS,0,.3,0,manche);bloc(.17,.17,.17,0xc92f2f,0,.6,0,manche);
     objets.push({x:xl-.4,z:zl,r:1.6,si:p=>p.y<-1,nom:()=>grilleOuverte?'Fermer la grille':'Ouvrir la grille',faire:()=>{grilleOuverte=!grilleOuverte}});
+    slime=creerSlime();slime.position.set(xm,-2,cz);slime.rotation.y=-Math.PI/2;slime.scale.setScalar(.7);scene.add(slime);
+    // petits bonds au hasard dans la salle et l'arène (il ne passe la grille que si elle est ouverte)
+    const hasardEntre=(a,b)=>a+Math.random()*(b-a);
+    const but=salleSlime=>{
+      if(salleSlime)return [hasardEntre(xg+.8,xf-.8),cz+hasardEntre(-1.9,1.9)];
+      const a=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*(rx-1.2);
+      return [Math.max(cx-4.3,cx+Math.cos(a)*d),cz+Math.sin(a)*d];
+    };
+    const e={phase:'repos',temps:0,duree:1,but:null};
+    slime.userData.bouger=dt=>{
+      const p=slime.position,corps=slime.userData.corps,dedans=p.x>xg;
+      e.temps+=dt;const k=Math.min(1,e.temps/e.duree);
+      const passer=(phase,duree)=>{e.phase=phase;e.duree=duree;e.temps=0};
+      const former=h=>corps.scale.set(1+(1-h)*.6,h,1+(1-h)*.6);
+      if(e.phase==='repos'){
+        former(1+Math.sin(e.temps*5)*.04);
+        if(k<1)return;
+        if(!e.but||Math.hypot(e.but[0]-p.x,e.but[1]-p.z)<.4||(!grilleOuverte&&(e.but[0]>xg)!==dedans))
+          e.but=but(grilleOuverte?Math.random()<.25:dedans);
+        let [x,z]=e.but;
+        if((x>xg)!==dedans){ // d'abord se placer face à la porte, puis la franchir
+          const devant=Math.abs(p.z-cz)>.5||Math.abs(p.x-xg)>1.6;
+          x=xg+((dedans===devant)?1:-1)*1.1;z=cz;
+        }
+        const d=Math.hypot(x-p.x,z-p.z),pas=Math.min(1.1,d);
+        e.de=[p.x,p.z];e.vers=d?[p.x+(x-p.x)/d*pas,p.z+(z-p.z)/d*pas]:e.de;
+        slime.rotation.y=Math.atan2(x-p.x,z-p.z);passer('elan',.28);
+      }else if(e.phase==='elan'){ // s'aplatit
+        former(1-.3*Math.sin(k*Math.PI/2));if(k===1)passer('saut',.45);
+      }else if(e.phase==='saut'){
+        p.set(e.de[0]+(e.vers[0]-e.de[0])*k,-2+Math.sin(k*Math.PI)*.5,e.de[1]+(e.vers[1]-e.de[1])*k);
+        former(1+.18*Math.sin(k*Math.PI));if(k===1){p.y=-2;passer('atterrissage',.2)}
+      }else{
+        former(1-.25*Math.sin(k*Math.PI));if(k===1)passer('repos',hasardEntre(.4,1.6));
+      }
+    };
     scene.children.slice(debutCage).forEach(m=>m.userData.fixe=true); // la grille reste autour de la fosse
 
     // coffres devant chaque zone
     const planches=(m,u,teinte)=>paver(m,tBois,u,2).material.color.setScalar(teinte);
-    const coffre=(x,z)=>{
-      planches(bloc(.6,.45,.9,0xffffff,x,.23,z),1,1);planches(bloc(.64,.2,.94,0xffffff,x,.55,z),1,.8);
-      [-.28,.28].forEach(d=>bloc(.66,.68,.08,FER,x,.34,z+d));bloc(.05,.16,.14,OR,x-.34,.45,z);ronds.push([x,z,.65]);
+    // 4 cases par ligne : lignes 1 et 3 = premier objet, lignes 2 et 4 = second
+    const ARC=['🏹','Arc'],FLECHES=['➶','Paquet de 30 flèches','30'],EPEE=['','Épée en bois','','bois'],BOUCLIER=['','Bouclier en bois','','bouclier'];
+    const lignes=(a,b)=>Array.from({length:16},(_,i)=>Math.floor(i/4)%2?b:a);
+    const EPEE_BOIS='<svg viewBox="0 0 32 32" width="80%" height="80%" aria-hidden="true"><g transform="rotate(45 16 16)" stroke="#4a2c17" stroke-width="1"><path d="M14 20V5l2-3 2 3v15z" fill="#c08a4e"/><path d="M9 20h14v3H9z" fill="#8a5a2e"/><path d="M14.5 23h3v6h-3z" fill="#6e4526"/></g></svg>';
+    const BOUCLIER_BOIS='<svg viewBox="0 0 32 32" width="80%" height="80%" aria-hidden="true"><path d="M5 4h22v11c0 7-5 12-11 14C10 27 5 22 5 15z" fill="#b07c42" stroke="#4a2c17" stroke-width="2"/><path d="M11 5v21M16 5v23M21 5v21" stroke="#6e4526"/><circle cx="16" cy="14" r="3.5" fill="#7a5230" stroke="#4a2c17"/></svg>';
+    // zones : arc, mannequins, robot, forge, arène
+    const BUTINS=[lignes(ARC,FLECHES),lignes(EPEE,null),lignes(EPEE,BOUCLIER),[],[]];
+    const NOMS=['Coffre du tir à l’arc','Coffre des mannequins','Coffre du robot','Coffre de la forge','Coffre de l’arène'];
+    const coffre=(x,z,n)=>{
+      planches(bloc(.6,.45,.9,0xffffff,x,.23,z),1,1);ronds.push([x,z,.65]);
+      [-.28,.28].forEach(d=>bloc(.66,.46,.08,FER,x,.23,z+d));
+      // intérieur vide, caché par le couvercle
+      const fond=groupe(x,.46,z);bloc(.5,.01,.78,0x1d140c,0,0,0,fond);
+      // couvercle sur charnière à l'arrière
+      const c=groupe(x+.32,.45,z);c.userData.anime=true;
+      planches(bloc(.64,.2,.94,0xffffff,-.32,.1,0,c),1,.8);
+      [-.28,.28].forEach(d=>bloc(.66,.22,.08,FER,-.32,.11,d,c));bloc(.05,.16,.14,OR,-.66,0,0,c);
+      const o={c,ouvert:false};coffres.push(o);
+      objets.push({get x(){return c.position.x-.32},get z(){return c.position.z},r:1.5,si:p=>p.y<1.5,
+        nom:()=>o.ouvert?'Fermer le coffre':'Ouvrir le coffre',faire:()=>{
+          o.ouvert=!o.ouvert;if(!o.ouvert)return;
+          touches.clear();lacher();
+          $('coffre-titre').textContent=NOMS[n];
+          [...$('coffre-liste').children].forEach((c,i)=>{
+            const o=BUTINS[n][i];c.textContent=o?o[0]:'';c.title=o?o[1]:'';c.setAttribute('aria-label',o?o[1]:'Case vide');
+            if(o&&o[3])c.innerHTML=o[3]==='bois'?EPEE_BOIS:BOUCLIER_BOIS;
+            if(o&&o[2])c.dataset.nombre=o[2];else delete c.dataset.nombre;
+          });
+          $('coffre').hidden=false;
+        }});
     };
-    [[214.9,-12.9],[217.9,-4.4],[215.5,7.6],[217.9,21],[213.2,3.5]].forEach(([x,z])=>coffre(x,z));
+    [[214.9,-12.9],[217.9,-4.4],[215.5,7.6],[217.9,21],[213.2,3.5]].forEach(([x,z],n)=>coffre(x,z,n));
+    $('coffre-fermer').onclick=()=>{$('coffre').hidden=true;coffres.forEach(o=>o.ouvert=false)};
     // décor du vieux terrain : tonneaux, caisses, foin, râteliers d'armes
     const tonneau=(x,z)=>{
       const m=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1,10),new THREE.MeshLambertMaterial({map:tBois,color:new THREE.Color(1.15,1.1,1.05)}));
@@ -1631,7 +1886,7 @@ function creer(){
     // rebord de pierre et pied de la cage, sauf devant l'escalier
     const rebord=(x,z)=>!dansFosse(x,z)&&Math.hypot(x-cx,z-cz)<rx+.55&&!(x<cx&&Math.abs(z-cz)<1.1);
     bloque=(x,z)=>barriere(x,z)||rebord(x,z)||ronds.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||Math.hypot(x-robot.position.x,z-robot.position.z)<.9||
-      touche(x,z)||(!porteOuverte&&dansPorte(x,z))||(x>xg-.3&&x<xf&&Math.abs(z-cz)<1.7); // la pièce est réservée au monstre
+      touche(x,z)||(!porteOuverte&&dansPorte(x,z))||(x>xg-.3&&x<xf&&Math.abs(z-cz)<2.8); // la pièce est réservée au monstre
     { // piédestal du choix de niveau, à gauche de l'escalier du robot
       const x=217.3,z=11.4;
       bloc(.75,.16,1.1,0x55545c,x,.08,z);bloc(.4,.75,.6,0x8a8a98,x,.52,z);
@@ -1658,7 +1913,7 @@ function creer(){
       if(p.y>.5&&!demon.captif()&&touche(p.x,p.z)){const mx=mobile.position.x+.05;p.x=mx+(p.x<mx?-.46:.46)}
       const plafondCible=5.88-mobile.position.y;chariot.position.y=plafondCible;corde.scale.y=plafondCible-1.8;corde.position.y=(plafondCible+1.8)/2;
       const pres=!invisible&&Math.hypot(p.x-227.5,p.z+12.8)<2.3&&p.y>.5;
-      arme.rotation.x=pres?-1-Math.max(0,Math.sin(t/130))*1.4:-.3;
+      animerBretteur(t,dt,pres);
       // le robot ne s'active que si un joueur est dans sa zone
       const actif=!invisible&&p.x>=218.3&&p.z>8.4&&p.z<18.6&&p.y>.5,r=robot.position;
       const vx=(actif?p.x:225)-r.x,vz=(actif?p.z:13.5)-r.z,d=Math.hypot(vx,vz);
@@ -2467,6 +2722,9 @@ function boucle(t){
   FDPerso.plier(perso);
   // le genou plie quand la jambe revient vers l'avant
   perso.userData.genoux.forEach((q,i)=>q.rotation.x=Math.max(0,(i?1:-1)*Math.cos(foulee))*ampleur*1.6);
+  animerEpeeJoueur(t,dt,perso,n<=.15);
+  if(slime)animerSlime(t,dt);
+  coffres.forEach(o=>o.c.rotation.z+=((o.ouvert?-1.9:0)-o.c.rotation.z)*doux(.12,dt));
   const p=perso.position;
   placerCamera(p,dt);
   animerDecor(t,dt,p);
