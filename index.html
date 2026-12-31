@@ -132,6 +132,70 @@ body:has(#jeu:not([hidden])) #admin{top:calc(var(--haut) + 7rem)}
   #vues{grid-area:1/2/3/3;flex-direction:column;justify-content:flex-start}
   #feuille{height:100%}
 }
+/* fenêtres sac et coffre en mode horizontal : tout tient à l'écran, Fermer reste en haut à droite */
+@media(orientation:landscape) and (max-height:600px){
+  #coffre,#sac-fenetre{padding:calc(var(--haut) + .5rem) .8rem calc(var(--bas) + .5rem);gap:.4rem;touch-action:pan-y}
+  #coffre h2,#coffre h3,#fiche-droite h2{margin:0;font-size:1.1rem}
+  #coffre-fermer,#sac-fermer{position:absolute;top:calc(var(--haut) + .4rem);right:calc(env(safe-area-inset-right,0px) + .6rem);margin:0;width:auto;padding:.3rem .8rem;font-size:1rem}
+  #coffre-parties{width:min(100%,40rem,calc(200vh - 14rem))}
+  #fiche-droite{gap:.4rem;touch-action:pan-y}
+  #fiche-droite .cases{width:min(100%,30rem,calc(100vh - 5rem))}
+  #fiche-stats{font-size:.75rem;padding:.3rem;gap:0 .4rem}
+  .cases{gap:.25rem;padding:.25rem}
+}
+#fiche-vue{position:relative;flex:1;min-height:0;display:flex}
+#fiche-fleches{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fiche-fleches line{stroke:#d4ab4c;stroke-width:1.5}
+.equip{position:absolute;width:2.6rem;height:2.6rem;min-width:0;margin:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#fff;background:#17130d;border:2px solid #d4ab4c;border-radius:.3rem}
+.equip:empty::before{content:attr(data-nom);font:.6rem sans-serif;color:#b8a987}
+/* fiche personnage : cases dans les marges, habillage */
+#fiche-perso{position:absolute;top:0;left:3.5rem;width:calc(100% - 7rem);height:100%;box-sizing:border-box;border:0;background:none}
+#fiche-vue{border:2px solid #d4ab4c;border-radius:.8rem;background:radial-gradient(ellipse at 50% 45%,#2c3a63,#0b0e18 70%);box-shadow:inset 0 0 24px #000}
+#fiche-fleches line{stroke-dasharray:4 3;opacity:.85}
+.equip{width:2.8rem;height:2.8rem;border-radius:.6rem;background:linear-gradient(#2b2317,#120f0a);box-shadow:0 2px 6px #000a}
+#fiche-stats{background:#0b0e18;border-radius:.8rem}
+#fiche-stats dt{color:#b8a987}
+#fiche-droite h2{margin:0;font-family:"Pirata One",Georgia,serif;letter-spacing:.05em;color:#d4ab4c}
+#fiche-droite .cases{border-radius:.8rem;background:#0b0e18}
+#fiche-droite .cases i{border-radius:.5rem;background:linear-gradient(#221c12,#110e09)}
+@media(orientation:landscape){#fiche-gauche{flex-basis:42%}}
+@media(orientation:portrait){
+  #sac-fenetre:not([hidden]){flex-direction:column;align-items:center;overflow-y:auto;touch-action:pan-y;padding:calc(var(--haut) + 3.4rem) .8rem calc(var(--bas) + 1rem)}
+  #fiche-gauche,#fiche-droite{flex:0 0 auto;width:min(100%,28rem)}
+  #fiche-droite{overflow:visible}
+  #fiche-vue{flex:0 0 auto;height:clamp(17rem,46vh,28rem)}
+  #fiche-stats{grid-template-columns:auto 1fr auto 1fr;gap:.35rem .8rem}
+  #fiche-droite .cases{width:100%}
+  #sac-fermer{position:absolute;top:calc(var(--haut) + .6rem);right:.8rem;margin:0;width:auto;padding:.4rem .9rem;font-size:1rem}
+}
+/* boutons de jeu : actions rondes en bas à droite, réglages en colonne à gauche */
+#sac,#epee,#attaque,#courir{position:absolute;width:3.8rem;height:3.8rem;padding:0;border-radius:50%;font-size:1.7rem;background:#141826cc;display:flex;align-items:center;justify-content:center}
+#sac[hidden],#epee[hidden],#attaque[hidden],#courir[hidden]{display:none}
+#attaque{right:1rem;bottom:calc(var(--bas) + 1.5rem);width:5rem;height:5rem;font-size:2.3rem}
+#courir{right:6.8rem;bottom:calc(var(--bas) + 1.5rem)}
+#epee{right:5.6rem;bottom:calc(var(--bas) + 6.4rem)}
+#sac{right:1rem;bottom:calc(var(--bas) + 7.6rem)}
+#courir[aria-pressed="true"],#epee[aria-pressed="true"]{background:var(--flamme)}
+#agir{right:1rem;bottom:calc(var(--bas) + 12.4rem);font-size:1.3rem;padding:.4rem 1rem}
+#monter{right:1rem;bottom:calc(var(--bas) + 19.5rem)}
+#descendre{right:1rem;bottom:calc(var(--bas) + 16rem)}
+#essai,#vol,#fantome{left:.75rem;transform:none;font-size:.95rem;padding:.25rem .6rem}
+#essai{top:calc(var(--haut) + 7rem)}
+#vol{top:calc(var(--haut) + 9.8rem)}
+#fantome{top:calc(var(--haut) + 12.6rem)}
+body:has(:is(#sac-fenetre,#coffre,#niveau):not([hidden])) #plein{display:none}
+#bloquer{position:absolute;right:11rem;bottom:calc(var(--bas) + 5rem);width:3.8rem;height:3.8rem;padding:0;border-radius:50%;font-size:1.7rem;background:#141826cc;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-touch-callout:none}
+#bloquer[hidden]{display:none}
+#bloquer[aria-pressed="true"]{background:var(--flamme)}
+.equip[data-nombre]::after{content:attr(data-nombre);position:absolute;right:.15rem;bottom:0;font-size:.7rem}
+#viseur{position:absolute;left:50%;top:50%;pointer-events:none}
+#viseur[hidden]{display:none}
+#viseur i{position:absolute;background:#fff;box-shadow:0 0 3px #000}
+#viseur i:nth-child(1){width:4px;height:4px;left:-2px;top:-2px;border-radius:50%}
+#viseur i:nth-child(2),#viseur i:nth-child(3){width:2px;height:9px;left:-1px}
+#viseur i:nth-child(2){top:-16px}#viseur i:nth-child(3){top:7px}
+#viseur i:nth-child(4),#viseur i:nth-child(5){width:9px;height:2px;top:-1px}
+#viseur i:nth-child(4){left:-16px}#viseur i:nth-child(5){left:7px}
 </style>
 </head>
 <body>
@@ -180,7 +244,14 @@ body:has(#jeu:not([hidden])) #admin{top:calc(var(--haut) + 7rem)}
   </div>
   <div id="sac-fenetre" class="fenetre" hidden role="dialog" aria-label="Personnage et inventaire">
     <div id="fiche-gauche">
-      <canvas id="fiche-perso" aria-label="Ton personnage, glisse pour le tourner"></canvas>
+      <div id="fiche-vue"><canvas id="fiche-perso" aria-label="Ton personnage, glisse pour le tourner"></canvas>
+        <svg id="fiche-fleches" aria-hidden="true"><defs><marker id="pointe" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#d4ab4c"/></marker></defs></svg>
+        <button type="button" class="equip" data-place="casque" data-nom="Casque" style="left:4px;top:4px"></button>
+        <button type="button" class="equip" data-place="arme" data-nom="Arme" style="left:4px;top:42%"></button>
+        <button type="button" class="equip" data-place="jambieres" data-nom="Jambes" style="left:4px;bottom:4px"></button>
+        <button type="button" class="equip" data-place="armure" data-nom="Armure" style="right:4px;top:18%"></button>
+        <button type="button" class="equip" data-place="bouclier" data-nom="Bouclier" style="right:4px;top:60%"></button>
+      </div>
       <dl id="fiche-stats"><dt>Vie</dt><dd>—</dd><dt>Attaque</dt><dd>—</dd><dt>Défense</dt><dd>—</dd><dt>Vitesse</dt><dd>—</dd></dl>
     </div>
     <div id="fiche-droite">
@@ -199,11 +270,13 @@ body:has(#jeu:not([hidden])) #admin{top:calc(var(--haut) + 7rem)}
   </div>
   <button id="retour">Retour</button>
   <div id="stick"><div id="boule"></div></div>
+  <div id="viseur" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <button id="agir" hidden>Interagir</button>
   <button id="sac" type="button" aria-label="Sac (inventaire)">🎒</button>
-  <button id="epee" type="button" hidden>Épée</button>
-  <button id="attaque" type="button" hidden>Attaquer</button>
-  <button id="courir" type="button" aria-pressed="false">Courir : non</button>
+  <button id="epee" type="button" aria-label="Mode combat" aria-pressed="false">⚔️</button>
+  <button id="attaque" type="button" aria-label="Attaquer" hidden>💥</button>
+  <button id="bloquer" type="button" aria-label="Bloquer (maintenir)" aria-pressed="false" hidden>🛡️</button>
+  <button id="courir" type="button" aria-pressed="false" aria-label="Courir">🏃</button>
   <button id="essai">Perso : homme</button>
   <button id="vol" type="button" hidden>Voler</button>
   <button id="fantome" type="button" hidden>Invisible : non</button>
@@ -498,10 +571,45 @@ function interagir(){if(cible&&!j.hidden)cible.faire()}
 agir.onpointerdown=interagir;
 agir.onclick=e=>{if(!e.detail)interagir()};
 addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat)interagir()});
+// le doigt qui a appuyé sur « Ouvrir » ne doit rien déclencher dans la fenêtre qui apparaît dessous :
+// un clic n'y compte que si l'appui a commencé dans la fenêtre
+['coffre','niveau'].forEach(id=>{
+  const f=$(id);let appui=false;
+  f.addEventListener('pointerdown',()=>appui=true,true);
+  f.addEventListener('click',e=>{if(e.detail&&!appui){e.preventDefault();e.stopPropagation()}},true);
+  new MutationObserver(()=>appui=false).observe(f,{attributeFilter:['hidden']});
+});
 // inventaire du joueur : 12 cases, vides pour le moment (même contenu dans le sac et les coffres)
 ['sac-cases','inventaire','coffre-liste'].forEach(id=>$(id).replaceChildren(...Array.from({length:16},()=>document.createElement('i'))));
 // aperçu 3D du personnage : on le tourne en glissant le doigt
 let fiche=null;
+const equipement={casque:null,armure:null,jambieres:null,bouclier:null,arme:null};
+// chaque flèche suit la partie du corps quand on tourne le personnage
+function tracerFleches(){
+  const vue=$('fiche-vue'),l=vue.clientWidth,h=vue.clientHeight,m=fiche.modele,u=m.userData;
+  m.updateMatrixWorld(true);
+  vue.querySelectorAll('.equip').forEach(b=>{
+    const place=b.dataset.place,p=new THREE.Vector3();
+    if(place==='arme')u.mains[0].getWorldPosition(p);
+    else if(place==='bouclier')u.mains[1].getWorldPosition(p);
+    else p.set(0,fiche.haut*{casque:.9,armure:.6,jambieres:.22}[place],0);
+    p.project(fiche.camera);
+    let trait=b.trait;
+    if(!trait){trait=b.trait=document.createElementNS('http://www.w3.org/2000/svg','line');trait.setAttribute('marker-end','url(#pointe)');$('fiche-fleches').appendChild(trait)}
+    const gauche=b.offsetLeft<l/2,c=$('fiche-perso');
+    const x1=b.offsetLeft+(gauche?b.offsetWidth:0),y1=b.offsetTop+b.offsetHeight/2;
+    const cx=c.offsetLeft+(p.x+1)*c.clientWidth/2,cy=c.offsetTop+(1-p.y)*c.clientHeight/2;
+    [['x1',x1],['y1',y1],['x2',x1+(cx-x1)*.72],['y2',y1+(cy-y1)*.72]].forEach(([a,v])=>trait.setAttribute(a,v));
+  });
+}
+// montre l'arme et le bouclier équipés sur le personnage de la fiche
+function habillerFiche(){
+  const m=fiche.modele,a=equipement.arme;
+  if(a&&a[3]==='bois')fabriquerEpee(m,true);
+  else if(a){const arc=new THREE.Mesh(new THREE.TorusGeometry(.38,.022,6,20,Math.PI),new THREE.MeshLambertMaterial({color:0x8a5a2e}));
+    arc.rotation.y=Math.PI/2;arc.rotation.x=-Math.PI/2;m.userData.mains[0].add(arc)}
+  if(aBouclier())poserBouclier(m,fabriquerBouclier(m,true));
+}
 function dessinerFiche(){
   if($('sac-fenetre').hidden){fiche.actif=false;return}
   const c=fiche.rendu.domElement,l=c.clientWidth,h=c.clientHeight;
@@ -510,6 +618,7 @@ function dessinerFiche(){
     const d=Math.max(fiche.haut,fiche.large/fiche.camera.aspect)*.62/Math.tan(15*Math.PI/180);
     fiche.camera.position.set(0,fiche.haut/2,d);fiche.camera.lookAt(0,fiche.haut/2,0);
     fiche.rendu.render(fiche.scene,fiche.camera);
+    tracerFleches();
   }
   requestAnimationFrame(dessinerFiche);
 }
@@ -525,19 +634,38 @@ function preparerFiche(){
     canvas.onpointermove=e=>{if(x==null)return;fiche.modele.rotation.y+=(e.clientX-x)*.012;x=e.clientX};
     canvas.onpointerup=canvas.onpointercancel=()=>x=null;
   }
+  const tour=fiche.modele?fiche.modele.rotation.y:0;
   if(fiche.modele)fiche.scene.remove(fiche.modele);
   fiche.modele=FDPerso.creer({genre:genrePerso});FDPerso.plier(fiche.modele);
   const t=new T.Box3().setFromObject(fiche.modele).getSize(new T.Vector3());
   fiche.haut=t.y;fiche.large=Math.max(t.x,t.z);fiche.scene.add(fiche.modele);
+  habillerFiche();fiche.modele.rotation.y=tour;
 }
 const ouvrirSac=()=>{touches.clear();lacher();$('sac-fenetre').hidden=false;preparerFiche();if(!fiche.actif){fiche.actif=true;dessinerFiche()}};
 $('sac').onclick=e=>{e.currentTarget.blur();ouvrirSac()};
 $('sac-fermer').onclick=()=>$('sac-fenetre').hidden=true;
 addEventListener('keydown',e=>{if(e.code!=='KeyI'||e.repeat||e.target.tagName==='INPUT'||$('sac').hidden||!$('sac').offsetParent)return;if($('sac-fenetre').hidden)ouvrirSac();else $('sac-fenetre').hidden=true});
-const majEpee=()=>{basculerEpee();$('epee').textContent=epeeJoueur?'Ranger':'Épée';$('attaque').hidden=!epeeJoueur};
+const bloquer=actif=>{blocage=actif;$('bloquer').setAttribute('aria-pressed',actif);if(actif)coupDemande=false};
+const majBlocage=()=>{bloquer(false);$('bloquer').hidden=!(epeeJoueur&&aBouclier())||$('epee').hidden};
+$('bloquer').onpointerdown=e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);bloquer(true)};
+$('bloquer').onpointerup=$('bloquer').onpointercancel=$('bloquer').onlostpointercapture=()=>bloquer(false);
+$('bloquer').oncontextmenu=e=>e.preventDefault();
+addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&!$('bloquer').hidden&&e.target.tagName!=='INPUT')bloquer(true)});
+addEventListener('keyup',e=>{if(e.code==='KeyG')bloquer(false)});
+const majEpee=()=>{
+  if(!epeeJoueur&&!equipement.arme){
+    $('info').textContent='Équipe d’abord une arme dans ton sac 🎒';
+    setTimeout(()=>$('info').textContent='',2500);return;
+  }
+  bande=false;
+  basculerEpee();$('epee').setAttribute('aria-pressed',epeeJoueur);$('attaque').hidden=!epeeJoueur;majBlocage()};
 $('epee').onclick=e=>{majEpee();e.currentTarget.blur()};
-$('attaque').onpointerdown=e=>{e.preventDefault();attaquer()};
-addEventListener('keydown',e=>{if(e.repeat||$('epee').hidden||!$('epee').offsetParent||e.target.tagName==='INPUT')return;if(e.code==='KeyR')majEpee();if(e.code==='KeyF')attaquer()});
+$('attaque').onpointerdown=e=>{e.preventDefault();if(!aArc())return attaquer();e.currentTarget.setPointerCapture(e.pointerId);commencerTir()};
+$('attaque').onpointerup=()=>lacherTir();
+$('attaque').onpointercancel=()=>lacherTir(false);
+$('attaque').oncontextmenu=e=>e.preventDefault();
+addEventListener('keyup',e=>{if(e.code==='KeyF')lacherTir()});
+addEventListener('keydown',e=>{if(e.repeat||$('epee').hidden||!$('epee').offsetParent||e.target.tagName==='INPUT')return;if(e.code==='KeyR')majEpee();if(e.code==='KeyF')aArc()?commencerTir():attaquer()});
 const flash=$('flash');
 function zoomer(f){
   if(fps){
@@ -657,7 +785,7 @@ const FDPerso=(()=>{
   return {defaut,creer:creerModele,plier};
 })();
 // ===== bouclier de chevalier (réutilisable : robot aujourd'hui, joueur plus tard) =====
-function fabriquerBouclier(modele){
+function fabriquerBouclier(modele,bois=false){
   const T=THREE,g=new T.Group();modele.userData.coudes[1].add(g);
   const mat=(c,s=20)=>new T.MeshPhongMaterial({color:c,shininess:s,side:T.DoubleSide});
   const ajouter=(geo,m,parent=g)=>{const o=new T.Mesh(geo,m);o.userData.passe=true;parent.add(o);return o};
@@ -672,10 +800,11 @@ function fabriquerBouclier(modele){
     }
     geo.computeVertexNormals();ajouter(geo,m);
   };
-  const acier=mat(0xc3c9d0,80),or=mat(0xd4ab4c,70),cuir=mat(0x5a3520,5);
+  const acier=bois?mat(0x5a3b22,5):mat(0xc3c9d0,80),or=bois?mat(0x7a5230,5):mat(0xd4ab4c,70),cuir=mat(0x5a3520,5);
   plaque(.32,-.4,-.26,.26,-.012,mat(0x6b4326,5)); // dos en bois
-  plaque(.32,-.4,-.26,.26,.008,mat(0x2f5f8f,40)); // face peinte
-  plaque(.29,-.33,-.028,.028,.014,or);plaque(.13,.075,-.26,.26,.015,or); // croix
+  plaque(.32,-.4,-.26,.26,.008,bois?mat(0xb07c42,5):mat(0x2f5f8f,40)); // face peinte ou bois brut
+  if(bois)[-.13,0,.13].forEach(x=>plaque(.32,-.4,x-.004,x+.004,.014,acier)); // joints entre les planches
+  else{plaque(.29,-.33,-.028,.028,.014,or);plaque(.13,.075,-.26,.26,.015,or)} // croix
   // cerclage en acier et rivets
   const tour=[];
   for(let i=0;i<=8;i++){const x=-.26+i*.065;tour.push(new T.Vector3(x,.32,bombe(x)))}
@@ -732,12 +861,12 @@ function poserBouclier(modele,b,choc=0){
   b.sangle.quaternion.setFromUnitVectors(V(1,0,0),local(-.25).sub(local(-.08)).normalize());
 }
 // ===== épée de chevalier et poing fermé sur le manche (main droite, réutilisable) =====
-function fabriquerEpee(modele){
+function fabriquerEpee(modele,bois=false){
   const T=THREE,main=modele.userData.mains[0],peau=main.children[0].material,g=new T.Group();
   main.children.forEach(m=>m.visible=false);main.add(g);
   const mat=(c,s=20)=>new T.MeshPhongMaterial({color:c,shininess:s,flatShading:true,side:T.DoubleSide});
   const ajouter=(geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.userData.passe=true;g.add(o);return o};
-  const acier=mat(0xd9dde2,90),sombre=mat(0x8d949d,60),or=mat(0xd4ab4c,70),cuir=mat(0x5a3520,5);
+  const acier=bois?mat(0xc08a4e,5):mat(0xd9dde2,90),sombre=bois?mat(0x8a5a2e,5):mat(0x8d949d,60),or=bois?mat(0x7a5230,5):mat(0xd4ab4c,70),cuir=mat(0x5a3520,5);
   // manche en cuir, liens et pommeau
   ajouter(new T.CylinderGeometry(.02,.02,.17,8),cuir,0,0,.01).rotation.x=Math.PI/2;
   [-.06,.078].forEach(z=>ajouter(new T.TorusGeometry(.022,.006,5,12),or,0,0,z));
@@ -785,18 +914,18 @@ const ATTAQUES=[
     [[-.35,-.6,-.72],[-.1,-.05,1],[0,0,1],[0,1,0],-.55,-.05],
     [[-.05,-.1,.99],[.1,0,1],[.05,0,1],[0,1,0],.2,.2]]
 ];
-function poserAttaque(modele,coup,temps,[pose,debut,duree,retour,dureeRetour],dt,depuis){
+function poserAttaque(modele,coup,temps,[pose,debut,duree,retour,dureeRetour],dt,depuis,garde=GARDE_EPEE){
   const T=THREE,bras=modele.userData.bras[0],coude=modele.userData.coudes[0],main=modele.userData.mains[0];
   const [arme,fin]=ATTAQUES[coup],bas=new T.Vector3(0,-1,0),V=v=>new T.Vector3(...v).normalize();
   // placement, attente, frappe puis retour : les temps viennent du niveau choisi
   const lisse=k=>(k=Math.max(0,Math.min(1,k)),k*k*(3-2*k));
-  let a=depuis==null?GARDE_EPEE:ATTAQUES[depuis][1],b=arme,k=lisse(temps/pose);
+  let a=depuis==null?garde:ATTAQUES[depuis][1],b=arme,k=lisse(temps/pose);
   // lame placée : léger mouvement, le bras n'est pas figé
   if(temps>=pose&&temps<debut)k=1+.035*Math.sin(Math.PI*(temps-pose)/(debut-pose));
   if(temps>=debut){a=arme;b=fin;k=lisse((temps-debut)/duree);
     // le coup finit sur son élan au lieu de s'arrêter net
     if(temps>debut+duree)k=1+.06*Math.sin(Math.PI*Math.min(1,(temps-debut-duree)/(retour-debut-duree)));}
-  if(temps>=retour){a=fin;b=GARDE_EPEE;k=lisse((temps-retour)/dureeRetour)}
+  if(temps>=retour){a=fin;b=garde;k=lisse((temps-retour)/dureeRetour)}
   const entre=i=>{const d=V(a[i]),q=new T.Quaternion().setFromUnitVectors(d,V(b[i]));return d.applyQuaternion(new T.Quaternion().slerp(q,k))};
   const lame=p=>{const z=V(p[2]),y=V(p[3]);y.addScaledVector(z,-y.dot(z)).normalize();
     return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(z),y,z))};
@@ -840,19 +969,153 @@ function animerSlime(t,dt){
 let bretteur=null,epeeJoueur=false,coupJoueur=0,debutCoup=null,coupDemande=false;
 const RYTHME_JOUEUR=[.16,.19,.19,.46,.26];
 function basculerEpee(){epeeJoueur=!epeeJoueur;debutCoup=null;coupDemande=false}
-function attaquer(){if(epeeJoueur)coupDemande=true}
+let blocage=false;
+function attaquer(){if(epeeJoueur&&!blocage)coupDemande=true}
+// penche le buste, la tête et les bras autour des hanches ; les jambes restent en place
+function courber(perso,angle){
+  const u=perso.userData,p=u.parties,axe=new THREE.Vector3(1,0,0),hanche=new THREE.Vector3(0,.66,0);
+  const hauts=[p.corps,p.tete,...u.bras];
+  u.bases=u.bases||hauts.map(o=>o.position.clone());
+  hauts.forEach((o,i)=>o.position.copy(u.bases[i]).sub(hanche).applyAxisAngle(axe,angle).add(hanche));
+  p.corps.rotation.x=angle;p.tete.rotation.x=angle*.5; // la tête reste plus droite que le dos
+  u.bras.forEach(b=>b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(axe,angle*.5)));
+}
+// ===== arc : maintenir Attaquer pour bander, relâcher pour tirer =====
+const aArc=()=>equipement.arme&&equipement.arme[1]==='Arc';
+const aBouclier=()=>equipement.bouclier&&equipement.bouclier[3]==='bouclier';
+const aFleches=()=>equipement.bouclier&&equipement.bouclier[0]==='➶';
+let bande=false,tension=0,vise=false,apresTir=0,majCases=()=>{};
+const fleches=[];
+function fabriquerArc(main){
+  const g=new THREE.Group(),bois=new THREE.MeshLambertMaterial({color:0x8a5a2e});
+  const courbe=new THREE.CatmullRomCurve3([[0,.1,-.48],[0,-.02,-.26],[0,-.05,0],[0,-.02,.26],[0,.1,.48]].map(v=>new THREE.Vector3(...v)));
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(courbe,24,.022,6),bois));
+  const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,.1,-.48),new THREE.Vector3(0,.1,0),new THREE.Vector3(0,.1,.48)]);
+  g.corde=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xece6d6}));g.add(g.corde);
+  g.traverse(o=>o.userData.passe=true);main.add(g);return g;
+}
+function fabriquerFleche(){
+  const g=new THREE.Group(),m=(c)=>new THREE.MeshLambertMaterial({color:c});
+  const piece=(geo,c,z)=>{const o=new THREE.Mesh(geo,m(c));o.rotation.x=Math.PI/2;o.position.z=z;o.userData.passe=true;g.add(o)};
+  piece(new THREE.CylinderGeometry(.012,.012,.7,6),0x8a5a2e,0);
+  piece(new THREE.ConeGeometry(.035,.1,6),0xc3c9d0,.4);
+  piece(new THREE.ConeGeometry(.04,.14,4),0xece6d6,-.32);
+  return g;
+}
+function commencerTir(){
+  if(!aFleches()){$('info').textContent='Équipe des flèches à la place du bouclier.';setTimeout(()=>$('info').textContent='',2500);return}
+  bande=true;tension=0;apresTir=0;
+}
+function lacherTir(tirer=true){
+  if(!bande)return;bande=false;
+  if(!tirer||tension<1||!aFleches())return; // pas assez bandé : rien ne part
+  cam.updateMatrixWorld();rayon.setFromCamera({x:0,y:0},cam);rayon.far=40;
+  const recul=cam.position.distanceTo(perso.position);
+  const touche=rayon.intersectObjects(solides,false).find(h=>h.distance>recul);
+  const but=touche?touche.point.clone():rayon.ray.at(40,new THREE.Vector3());
+  const depart=perso.userData.arc.getWorldPosition(new THREE.Vector3()),dir=but.clone().sub(depart),portee=dir.length();
+  const vit=dir.normalize().multiplyScalar(26);vit.y+=4.5*portee/26;
+  const f=fabriquerFleche();f.position.copy(depart);f.lookAt(but);scene.add(f);
+  fleches.push({f,vit,vole:true,age:0});apresTir=.35;
+  // une flèche en moins (copie : les paquets des coffres partagent le même objet)
+  const o=equipement.bouclier,n=o[2]-1;equipement.bouclier=n>0?[o[0],o[1],String(n),o[3]]:null;majCases();
+}
+function animerFleches(dt){
+  for(let i=fleches.length-1;i>=0;i--){
+    const a=fleches[i];a.age+=dt;
+    if(a.vole){
+      a.vit.y-=9*dt;
+      const dir=a.vit.clone().normalize(),pas=a.vit.length()*dt;
+      rayon.set(a.f.position,dir);rayon.far=pas+.4;
+      const choc=rayon.intersectObjects(solides,false)[0];
+      a.f.position.addScaledVector(dir,choc?Math.max(0,choc.distance-.3):pas);
+      a.f.lookAt(a.f.position.clone().add(dir));
+      if(choc||a.age>3){a.vole=false;a.age=0}
+    }else if(a.age>5){scene.remove(a.f);fleches.splice(i,1)}
+  }
+}
+// décale la vue pour que le viseur ne soit pas caché par le personnage
+function majViseur(actif){
+  $('viseur').hidden=!actif;
+  if(actif)cam.setViewOffset(innerWidth,innerHeight,innerWidth*.14,-innerHeight*.1,innerWidth,innerHeight);
+  else if(vise){cam.clearViewOffset()}
+  vise=actif;
+}
+// plie un bras (épaule, coude) pour amener la main sur un point, coude du côté voulu
+function tendreBras(u,i,cible,coudeVers){
+  const bas=new THREE.Vector3(0,-1,0),S=u.bras[i].position,L1=.25,L2=.24;
+  const t=cible.clone().sub(S),d=Math.max(.08,Math.min(L1+L2-.001,t.length()));t.normalize();
+  const c=Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)));
+  const cote=coudeVers.clone().addScaledVector(t,-coudeVers.dot(t)).normalize();
+  const haut=t.clone().multiplyScalar(c).addScaledVector(cote,Math.sqrt(1-c*c));
+  u.bras[i].quaternion.setFromUnitVectors(bas,haut);
+  const avant=S.clone().addScaledVector(t,d).sub(S.clone().addScaledVector(haut,L1)).normalize();
+  u.coudes[i].quaternion.setFromUnitVectors(bas,avant.applyQuaternion(u.bras[i].quaternion.clone().invert()));
+}
+function animerArc(dt,perso){
+  const u=perso.userData,V=(x,y,z)=>new THREE.Vector3(x,y,z),tete=u.parties.tete;
+  if(!u.arc){u.arc=fabriquerArc(u.mains[1]);u.arc.fleche=fabriquerFleche();u.arc.fleche.rotation.x=Math.PI/2;u.arc.add(u.arc.fleche)}
+  if(bande)tension=Math.min(1,tension+dt/.7);
+  apresTir=Math.max(0,apresTir-dt);
+  const enJoue=bande||apresTir>0,PROFIL=1.2;
+  let avant=V(0,0,1),haut=V(0,1,.35),corde=null;
+  if(enJoue){
+    cam.updateMatrixWorld();rayon.setFromCamera({x:0,y:0},cam);
+    const r=rayon.ray.direction,pente=Math.max(-.6,Math.min(.6,r.y));
+    // archer de profil : l'épaule gauche vers la cible, la tête tournée vers elle
+    perso.rotation.y=Math.atan2(r.x,r.z)-PROFIL;tete.rotation.y=PROFIL*.9;
+    avant=V(Math.sin(PROFIL),pente,Math.cos(PROFIL)).normalize();haut=V(0,1,0);
+    const epaule=u.bras[1].position,poing=epaule.clone().addScaledVector(avant,.49);
+    u.bras[1].quaternion.setFromUnitVectors(V(0,-1,0),avant);u.coudes[1].rotation.set(0,0,0);
+    const repos=poing.clone().addScaledVector(avant,-.1),joue=V(0,1.3,.14);
+    const k=tension*tension*(3-2*tension);
+    const main=bande?repos.lerp(joue,k):joue.addScaledVector(avant,-.09); // au lâcher, la main file en arrière
+    tendreBras(u,0,main,V(-1,.15,-.4));
+    if(bande)corde=main;
+  }else{
+    tete.rotation.y=0;
+    const pas=u.jambes[0].rotation.x;
+    u.bras[1].rotation.set(-.18+pas*.35,0,.14);u.coudes[1].rotation.set(-.4,0,0);
+  }
+  // l'arc reste droit quel que soit le bras : corde côté archer, branches vers le haut
+  haut.addScaledVector(avant,-haut.dot(avant)).normalize();
+  const y=avant.clone().negate(),x=y.clone().cross(haut);
+  const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,haut));
+  const chaine=u.bras[1].quaternion.clone().multiply(u.coudes[1].quaternion).multiply(u.mains[1].quaternion);
+  u.arc.quaternion.copy(chaine.invert().multiply(q));
+  // la corde suit la main qui tire, avec la flèche encochée dessus
+  const milieu=V(0,.1,0);
+  if(corde)milieu.copy(corde).sub(u.bras[1].position.clone().addScaledVector(avant,.49)).applyQuaternion(q.clone().invert());
+  milieu.y=Math.max(.1,milieu.y);
+  const p=u.arc.corde.geometry.attributes.position;p.setXYZ(1,milieu.x,milieu.y,milieu.z);p.needsUpdate=true;
+  u.arc.fleche.visible=!!corde;u.arc.fleche.position.set(milieu.x,milieu.y-.36,milieu.z);
+}
 function animerEpeeJoueur(t,dt,perso,immobile){
   const u=perso.userData,r=perso.rotation;
   // retire la torsion du buste posée à l'image précédente
   if(u.tors){if(r.y===u.tors.apres)r.y=u.tors.avant;r.x=0;u.tors=null}
-  if(epeeJoueur&&!u.epee)u.epee=fabriquerEpee(perso);
+  animerFleches(dt);
+  majViseur(epeeJoueur&&!!aArc()&&!$('epee').hidden);
+  if(epeeJoueur&&aArc()){animerArc(dt,perso);return}
+  if(u.arc){u.mains[1].remove(u.arc);u.arc=null;u.parties.tete.rotation.y=0;apresTir=0;[u.bras[0],u.coudes[0],u.bras[1],u.coudes[1]].forEach(o=>o.rotation.set(0,0,0))}
+  if(epeeJoueur&&!u.epee)u.epee=fabriquerEpee(perso,true);
+  if(epeeJoueur&&aBouclier()&&!u.bouclier)u.bouclier=fabriquerBouclier(perso,true);
+  if(!epeeJoueur&&u.bouclier){u.coudes[1].remove(u.bouclier.g);u.mains[1].children.forEach(m=>m.visible=true);u.bouclier=null}
   if(!epeeJoueur){
-    if(u.epee){const main=u.mains[0];main.remove(u.epee);main.children.forEach(m=>m.visible=true);u.epee=u.fluide=null;
+    if(u.epee){courber(perso,0);const main=u.mains[0];main.remove(u.epee);main.children.forEach(m=>m.visible=true);u.epee=u.fluide=null;
       [u.bras[0],u.coudes[0],main,u.bras[1],u.coudes[1]].forEach(o=>o.rotation.set(0,0,0))}
     return;
   }
   const R=RYTHME_JOUEUR,fin=R[3]+R[4];
-  if(coupDemande&&debutCoup==null){debutCoup=t;coupDemande=false;u.touche=false}
+  if(coupDemande&&debutCoup==null){
+    debutCoup=t;coupDemande=false;u.touche=false;
+    // ennemi petit devant soi (slime) : le coup sera dirigé vers le bas, et on se tourne vers lui
+    u.viseBas=false;
+    if(slime&&Math.abs(slime.position.y-perso.position.y)<1){
+      const dx=slime.position.x-perso.position.x,dz=slime.position.z-perso.position.z;
+      if(Math.hypot(dx,dz)<2.3&&Math.cos(Math.atan2(dx,dz)-r.y)>.3){u.viseBas=true;r.y=Math.atan2(dx,dz)}
+    }
+  }
   let temps=debutCoup==null?99:(t-debutCoup)/1000;
   if(temps>=fin){if(debutCoup!=null)coupJoueur=(coupJoueur+1)%3;debutCoup=null;temps=99}
   const lisse=k=>(k=Math.max(0,Math.min(1,k)),k*k*(3-2*k));
@@ -860,14 +1123,33 @@ function animerEpeeJoueur(t,dt,perso,immobile){
   const elan=temps<R[1]?lisse(temps/R[0]):0;
   const frappe=temps<R[1]?0:temps<R[3]?lisse((temps-R[1])/R[2]):1-lisse((temps-R[3])/R[4]);
   r.order='YXZ';const avant=r.y;
-  poserAttaque(perso,coupJoueur,temps,R,dt);
+  // en marchant : épée portée bas, pointe devant, qui balance avec le pas
+  const pas=u.jambes[0].rotation.x,cible=immobile?0:1;
+  u.allure=(u.allure||0)+(cible-(u.allure||0))*Math.min(1,dt*8);
+  const m=u.allure,mix=(a,b)=>a.map((v,i)=>v+(b[i]-v)*m);
+  const garde=[mix(GARDE_EPEE[0],[-.14,-.98,pas*.4]),mix(GARDE_EPEE[1],[-.1,-.85,.45+pas*.45]),
+    mix(GARDE_EPEE[2],[-.12,-.42+pas*.2,.9]),GARDE_EPEE[3],pas*.12*m,.07*m];
+  poserAttaque(perso,coupJoueur,temps,R,dt,undefined,garde);
+  const bas=u.viseBas&&debutCoup!=null?frappe:0;
+  // on plie à la taille au lieu de basculer tout le corps sur les chevilles
+  const flexion=r.x+.35*bas;r.x=0;
   u.tors={avant,apres:r.y};
-  // bras libre : en garde devant, puis jeté en arrière pour l'équilibre
-  u.bras[1].rotation.set(-.55-.35*elan+.95*frappe,0,.28+.45*frappe);
-  u.coudes[1].rotation.x=-1+.55*frappe;
+  // bras gauche : en garde seulement avec un bouclier, sinon il balance naturellement
+  if(u.bouclier){
+    u.bouclier.k+=((blocage?1:0)-u.bouclier.k)*doux(.25,dt);
+    poserBouclier(perso,u.bouclier);
+  }
+  else{
+    const coup=debutCoup!=null;
+    u.bras[1].rotation.set(coup?-.3-.3*elan+.8*frappe:pas*.75,0,coup?.2+.35*frappe:.07);
+    u.coudes[1].rotation.set(coup?-.6+.3*frappe:-.18-.15*m,0,0);
+  }
+  courber(perso,flexion);
+  if(bas)u.bras[0].quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),.3*bas));
   if(immobile){ // appuis : garde, poids en arrière, puis fente du pied droit
     u.jambes[0].rotation.x=-.24+.12*elan-.45*frappe;u.genoux[0].rotation.x=.3+.45*frappe;
     u.jambes[1].rotation.x=.2+.08*elan+.3*frappe;u.genoux[1].rotation.x=.2-.1*frappe;
+    u.genoux[0].rotation.x+=.35*bas;u.genoux[1].rotation.x+=.35*bas;u.jambes[0].rotation.x-=.2*bas;
   }
   // au milieu de la frappe, le mannequin à épée est-il touché ?
   if(bretteur&&!u.touche&&temps>=R[1]+R[2]/2&&temps<R[3]){
@@ -951,7 +1233,7 @@ function voler(actif,revenir=true){
   majInvisible();
   $('vol').hidden=essai.hidden;$('vol').textContent=actif?'Arrêter de voler':'Voler';
   $('monter').hidden=$('descendre').hidden=!actif;
-  $('courir').hidden=actif;$('sac').hidden=actif;$('epee').hidden=true;$('attaque').hidden=true;
+  $('courir').hidden=actif;$('sac').hidden=actif;$('epee').hidden=actif;$('attaque').hidden=actif||!epeeJoueur;majBlocage();
 }
 $('vol').onclick=e=>{if(perso&&!cine&&!passage&&!demon.captif())voler(!enVol);e.currentTarget.blur()};
 [['monter',1],['descendre',-1]].forEach(([id,sens])=>{
@@ -1728,7 +2010,10 @@ function creer(){
         }
         const d=Math.hypot(x-p.x,z-p.z),pas=Math.min(1.1,d);
         e.de=[p.x,p.z];e.vers=d?[p.x+(x-p.x)/d*pas,p.z+(z-p.z)/d*pas]:e.de;
-        slime.rotation.y=Math.atan2(x-p.x,z-p.z);passer('elan',.28);
+        slime.rotation.y=Math.atan2(x-p.x,z-p.z);
+        const j=perso.position,dj=(a,b)=>Math.hypot(a-j.x,b-j.z); // ne saute pas sur le joueur
+        if(Math.abs(j.y-p.y)<1&&dj(...e.vers)<.95&&dj(...e.vers)<dj(p.x,p.z)){e.vers=e.de;e.but=null}
+        passer('elan',.28);
       }else if(e.phase==='elan'){ // s'aplatit
         former(1-.3*Math.sin(k*Math.PI/2));if(k===1)passer('saut',.45);
       }else if(e.phase==='saut'){
@@ -1750,6 +2035,37 @@ function creer(){
     // zones : arc, mannequins, robot, forge, arène
     const BUTINS=[lignes(ARC,FLECHES),lignes(EPEE,null),lignes(EPEE,BOUCLIER),[],[]];
     const NOMS=['Coffre du tir à l’arc','Coffre des mannequins','Coffre du robot','Coffre de la forge','Coffre de l’arène'];
+    const reserves=BUTINS.map(b=>Array.from({length:16},(_,i)=>b[i]||null)),sacContenu=Array(16).fill(null);
+    let coffreOuvert=0;
+    const peindre=(id,liste)=>[...$(id).children].forEach((c,i)=>{
+      const o=liste[i];c.textContent=o?o[0]:'';c.title=o?o[1]:'';c.setAttribute('aria-label',o?o[1]:'Case vide');
+      if(o&&o[3])c.innerHTML=o[3]==='bois'?EPEE_BOIS:BOUCLIER_BOIS;
+      if(o&&o[2])c.dataset.nombre=o[2];else delete c.dataset.nombre;
+      c.style.cursor=o?'pointer':'';
+    });
+    const rafraichir=()=>{peindre('inventaire',sacContenu);peindre('sac-cases',sacContenu);peindre('coffre-liste',reserves[coffreOuvert]);
+      document.querySelectorAll('.equip').forEach(b=>{const o=equipement[b.dataset.place];
+        b.textContent=o?o[0]:'';if(o&&o[3])b.innerHTML=o[3]==='bois'?EPEE_BOIS:BOUCLIER_BOIS;
+        if(o&&o[2])b.dataset.nombre=o[2];else delete b.dataset.nombre;
+        b.title=o?o[1]:b.dataset.nom;b.setAttribute('aria-label',b.dataset.nom+' : '+(o?o[1]:'vide'))})};
+    // sac : toucher un objet l'équipe (l'ancien revient dans la case), toucher un emplacement le retire
+    majCases=rafraichir;
+    const placeDe=o=>!o?null:(o[3]==='bouclier'||o[0]==='➶')?'bouclier':(o[3]==='bois'||o[1]==='Arc')?'arme':null;
+    [...$('sac-cases').children].forEach((c,i)=>{
+      c.tabIndex=0;c.setAttribute('role','button');
+      c.onclick=()=>{const o=sacContenu[i],p=placeDe(o);if(!p)return;if(epeeJoueur)majEpee();sacContenu[i]=equipement[p];equipement[p]=o;rafraichir();preparerFiche()};
+      c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.onclick()}};
+    });
+    document.querySelectorAll('.equip').forEach(b=>b.onclick=()=>{
+      const p=b.dataset.place,libre=sacContenu.indexOf(null);if(!equipement[p]||libre<0)return;
+      if(epeeJoueur)majEpee();sacContenu[libre]=equipement[p];equipement[p]=null;rafraichir();preparerFiche()});
+    // toucher un objet l'envoie dans la première case libre de l'autre côté
+    const transferer=(de,vers,i)=>{const libre=vers.indexOf(null);if(!de[i]||libre<0)return;vers[libre]=de[i];de[i]=null;rafraichir()};
+    ['inventaire','coffre-liste'].forEach(id=>[...$(id).children].forEach((c,i)=>{
+      c.tabIndex=0;c.setAttribute('role','button');
+      c.onclick=()=>id==='inventaire'?transferer(sacContenu,reserves[coffreOuvert],i):transferer(reserves[coffreOuvert],sacContenu,i);
+      c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.onclick()}};
+    }));
     const coffre=(x,z,n)=>{
       planches(bloc(.6,.45,.9,0xffffff,x,.23,z),1,1);ronds.push([x,z,.65]);
       [-.28,.28].forEach(d=>bloc(.66,.46,.08,FER,x,.23,z+d));
@@ -1765,11 +2081,7 @@ function creer(){
           o.ouvert=!o.ouvert;if(!o.ouvert)return;
           touches.clear();lacher();
           $('coffre-titre').textContent=NOMS[n];
-          [...$('coffre-liste').children].forEach((c,i)=>{
-            const o=BUTINS[n][i];c.textContent=o?o[0]:'';c.title=o?o[1]:'';c.setAttribute('aria-label',o?o[1]:'Case vide');
-            if(o&&o[3])c.innerHTML=o[3]==='bois'?EPEE_BOIS:BOUCLIER_BOIS;
-            if(o&&o[2])c.dataset.nombre=o[2];else delete c.dataset.nombre;
-          });
+          coffreOuvert=n;rafraichir();
           $('coffre').hidden=false;
         }});
     };
@@ -2107,6 +2419,8 @@ const LIEUX=[
   {x:0,z:-6.92,cap:0,bords:[-4.3,4.3,-5.8,6.2],entree:[0,-1.5],vol:[[0,0,1.5]],
     ronds:[[-3,-4,.95],[3,-4,.95],[-3,4,.95],[3,4,.95],[-2.1,-5.2,.8,1],[2.1,-5.2,.8,1]]},
   {x:195.08,z:0,cap:Math.PI/2,bords:[195.8,204.4,-6.1,6.1],entree:[199,.6],vol:[],
+    // pieds des échelles des tubes : la main n'y lance personne et ne passe pas à travers
+    echelles:[198.6,202.8].flatMap(x=>[-3,3].flatMap(z=>[-.3,.3].map(d=>[x+d,z,.45]))),
     ronds:[[198.6,-5.1,1.35],[202.8,-5.1,1.35],[198.6,5.1,1.35],[202.8,5.1,1.35],[200.7,-4.6,.75,1],[200.7,4.6,.75,1],[196.8,-2.1,.75,1],[196.8,2.1,.75,1],[200.5,-1.8,.8,1]]}
 ];
 function creerMain(hasard=Math.random){
@@ -2115,11 +2429,11 @@ function creerMain(hasard=Math.random){
   const L=()=>LIEUX[e.salle];
   const portee=(q,r)=>Math.hypot(q.x-L().x,q.z-L().z)<=r;
   const changer=p=>{e.phase=p;e.t=0};
-  const libre=(s,x,z,marge)=>{const [a,b,c,d]=LIEUX[s].bords;return x>=a&&x<=b&&z>=c&&z<=d&&LIEUX[s].ronds.every(([u,v,r])=>Math.hypot(x-u,z-v)>r+marge)};
+  const libre=(s,x,z,marge)=>{const [a,b,c,d]=LIEUX[s].bords;return x>=a&&x<=b&&z>=c&&z<=d&&LIEUX[s].ronds.concat(LIEUX[s].echelles||[]).every(([u,v,r])=>Math.hypot(x-u,z-v)>r+marge)};
   // le trajet du portail au point d'arrivée ne traverse aucun obstacle
   const degage=(s,x,z)=>{
     const P=LIEUX[s],dx=x-P.x,dz=z-P.z,l=Math.hypot(dx,dz);
-    return P.ronds.concat(P.vol).every(([u,v,r])=>{const k=Math.max(0,Math.min(1,((u-P.x)*dx+(v-P.z)*dz)/l/l));return Math.hypot(P.x+dx*k-u,P.z+dz*k-v)>r+.3});
+    return P.ronds.concat(P.vol,P.echelles||[]).every(([u,v,r])=>{const k=Math.max(0,Math.min(1,((u-P.x)*dx+(v-P.z)*dz)/l/l));return Math.hypot(P.x+dx*k-u,P.z+dz*k-v)>r+.3});
   };
   function choisirLieux(joueurs){
     const s=e.dest,P=LIEUX[s],[a,b,c,d]=P.bords,choisis=[],occupes=[];
@@ -2693,6 +3007,10 @@ function boucle(t){
       !(Math.abs(Math.abs(u)-3)<.95&&Math.abs(Math.abs(v)-4)<.85)&&!(Math.abs(Math.abs(u)-2.1)<.85&&Math.abs(v+5.2)<.85);
     const ecole=(u,v)=>{
       const dedans=(u>=195.5&&u<=204.8&&Math.abs(v)<=6.45)||(ouverte&&u>204.4&&u<205.6&&Math.abs(v)<1.3)||(u>=205.6&&u<=228.5&&Math.abs(v)<=25.45);
+      if(slime&&Math.abs(q.y-slime.position.y)<1){ // corps du slime : on peut s'en éloigner, pas s'y enfoncer
+        const s=slime.position,d=Math.hypot(u-s.x,v-s.z);
+        if(d<.9&&d<Math.hypot(q.x-s.x,q.z-s.z))return false;
+      }
       return dedans&&Math.hypot(u-pnj.position.x,v-pnj.position.z)>.8&&
         !tubes.some(([a,b])=>Math.hypot(u-a,v-b)<1.4||(Math.abs(u-a)<.6&&Math.abs(v-b+Math.sign(b)*2.1)<.35))&&
         !(Math.abs(u-200.7)<.75&&Math.abs(Math.abs(v)-4.6)<.75)&&!(Math.abs(u-196.8)<.8&&Math.abs(Math.abs(v)-2.1)<.8)&&!(u<196.2&&Math.abs(Math.abs(v)-2.2)<.8)&&
@@ -2771,7 +3089,7 @@ function teleporter(){
   },450);
 }
 let course=false;
-$('courir').onclick=e=>{course=!course;e.currentTarget.textContent='Courir : '+(course?'oui':'non');e.currentTarget.setAttribute('aria-pressed',course);e.currentTarget.blur()};
+$('courir').onclick=e=>{course=!course;e.currentTarget.setAttribute('aria-pressed',course);e.currentTarget.blur()};
 function lacher(){sx=sy=0;boule.style.transform='';stick.style.left=stick.style.top=stick.style.bottom=''}
 // le joystick vient se centrer sous le doigt posé dans le tiers gauche
 function attraper(e){
