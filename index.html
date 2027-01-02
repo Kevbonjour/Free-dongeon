@@ -25,7 +25,7 @@ button:focus-visible{outline:3px solid var(--rune);outline-offset:4px}
 h1{font:400 min(5rem,13vw,10vh)/1 "Pirata One",Georgia,serif}
 .cercle{width:min(72vw,17rem,38vh);flex-shrink:0;aspect-ratio:1;border-radius:50%;border:2px solid var(--rune);outline:1px dashed var(--rune);outline-offset:10px;display:grid;place-items:center;box-shadow:0 0 40px #6fd6c855,inset 0 0 40px #6fd6c833}
 #jouer{width:86%;font-size:clamp(1.2rem,6vw,2rem);padding:.3em .35em}
-#inviter{margin:1rem auto}
+#inviter,#rejoindre{margin:1rem 0}
 #plein{position:fixed;top:calc(var(--haut) + .75rem);right:.75rem;z-index:2}
 #profil-badge{position:fixed;z-index:3;top:calc(var(--haut) + .75rem);left:.75rem;max-width:calc(100vw - 9rem);padding:.35rem .7rem;border:1px solid var(--rune);border-radius:8px;background:#141826ed;font:.95rem/1.2 Alegreya,Georgia,serif;box-shadow:0 2px 10px #0008;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #profil-badge small{display:block;color:var(--rune);font-size:.72rem}
@@ -260,14 +260,14 @@ body:has(:is(#sac-fenetre,#coffre,#niveau,#slimes):not([hidden])) #plein{display
   #accueil{gap:.35rem;padding-top:calc(var(--haut) + 3.2rem);padding-bottom:calc(var(--bas) + .35rem)}
   h1{font-size:min(3.2rem,10vw,8vh)}
   .cercle{width:min(48vw,25vh)}
-  #inviter,#invitation button{font-size:1.55rem;padding:.35rem .9rem}
+  #inviter,#rejoindre,#invitation button{font-size:1.55rem;padding:.35rem .9rem}
 }
 @media(orientation:landscape) and (max-height:600px){
   #accueil{display:grid;grid-template-columns:auto minmax(0,18rem);place-content:center;place-items:center;gap:.5rem 2.5rem}
   .cercle{grid-row:1/span 5;width:min(62vh,38vw);margin:12px}
   #accueil>:not(.cercle){grid-column:2}
   #jouer{width:82%;line-height:1.05;font-size:min(2.2rem,10vh)}
-  #inviter{margin:0}
+  #inviter,#rejoindre{margin:0}
   #dessin{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto}
   #vues{grid-area:1/2/3/3;flex-direction:column;justify-content:flex-start}
   #feuille{height:100%}
@@ -320,7 +320,12 @@ body:has(:is(#sac-fenetre,#coffre,#niveau,#slimes):not([hidden])) #plein{display
   <h1>Salle de jeux</h1>
   <p>Choisis ton jeu et entre dans le cercle.</p>
   <div class="cercle"><button id="jouer">Free Dungeon</button></div>
-  <button id="inviter">Inviter</button>
+  <div id="salon-boutons" style="display:flex;gap:.6rem;justify-content:center;align-items:center"><button id="inviter">Inviter</button><button id="rejoindre" type="button">Rejoindre</button></div>
+  <div id="saisie-salle" class="fenetre" hidden role="dialog" aria-label="Rejoindre une salle" style="z-index:30">
+    <input id="code-saisi" aria-label="Code de la salle" placeholder="Code de la salle" autocomplete="off" maxlength="40">
+    <button id="code-ok" type="button">Rejoindre</button> <button id="code-fermer" type="button">Fermer</button>
+    <p id="code-info" aria-live="polite"></p>
+  </div>
   <div id="invitation" class="fenetre" hidden>
     <div id="qr"></div>
     <input id="lien" readonly aria-label="Lien d’invitation">
@@ -339,6 +344,7 @@ body:has(:is(#sac-fenetre,#coffre,#niveau,#slimes):not([hidden])) #plein{display
     <div id="volumes"><label>Musique <input id="volume-musique" type="range" min="0" max="1" step="0.05"></label><label>Ambiance <input id="volume-ambiance" type="range" min="0" max="1" step="0.05"></label><label>Bruitages <input id="volume-bruitages" type="range" min="0" max="1" step="0.05"></label></div>
     <label class="case"><input id="focus-auto" type="checkbox"> En combat, rester face à l’adversaire (focus)</label>
     <label class="case"><input id="compteur" type="checkbox"> Afficher les images par seconde</label>
+    <p id="code-salle"></p>
     <p id="parametres-info" aria-live="polite"></p>
     <div id="parametres-bas"><button id="parametres-fermer" type="button">Fermer</button><button id="appliquer" type="button">Appliquer</button></div>
   </div>
@@ -1586,12 +1592,19 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyR')degainer();
   if(e.code==='KeyX')changerArme();
   if(e.code==='KeyT'&&epeeJoueur&&!aArc())$('viser').click();
-  if(e.code==='KeyF'&&epeeJoueur)aArc()?commencerTir():appuyer();
+  
   if(e.key.toLowerCase()==='a'&&!e.ctrlKey&&!e.metaKey)esquiver();
   if(e.key==='Shift'&&!enVol)$('courir').click();
-  if(e.code==='KeyG'&&epeeJoueur&&!aArc())bloquer(true);
+  if((e.code==='KeyF'||e.code==='KeyG')&&epeeJoueur&&!aArc())bloquer(true);
 });
-addEventListener('keyup',e=>{if(e.code==='KeyF'){lacherTir();relacher()}if(e.code==='KeyG')bloquer(false)});
+addEventListener('keyup',e=>{if(e.code==='KeyF'||e.code==='KeyG')bloquer(false)});
+// Ctrl : verrouillage de la vue en troisième personne (souris au centre, le perso regarde où vise la caméra)
+let verrou=false;
+addEventListener('keydown',e=>{
+  if(e.key!=='Control'||e.repeat||jeu.hidden||cine||!rendu||!enAction()||dansChamp(e)||fenetreOuverte())return;
+  verrou=!verrou;
+  if(verrou)rendu.domElement.requestPointerLock();else if(!fps&&document.pointerLockElement)document.exitPointerLock();
+});
 function zoomer(f){
   if(fps){
     if(f>1){fps=false;dist=1.1}
@@ -5167,7 +5180,7 @@ function brancherCamera(){
   el.oncontextmenu=e=>e.preventDefault();
   el.onmousedown=e=>{
     e.preventDefault();
-    if(fps&&!document.pointerLockElement){el.requestPointerLock();return}
+    if((fps||verrou)&&!document.pointerLockElement){el.requestPointerLock();return}
     if(e.button===2)droit=true;
     if(e.button!==0||!libre())return;
     if(!epeeJoueur){if(equipement.arme)degainer();return}
@@ -5176,7 +5189,7 @@ function brancherCamera(){
   addEventListener('mouseup',e=>{if(e.button===2)droit=false;if(e.button===0&&gauche){gauche=false;lacherTir();relacher()}});
   addEventListener('mousemove',e=>{if(droit||document.pointerLockElement===el)tournerVue(e.movementX,e.movementY)});
   addEventListener('blur',()=>{droit=false;if(gauche){gauche=false;lacherTir(false);appui=-1}});
-  setInterval(()=>{if(document.pointerLockElement===el&&(!fps||jeu.hidden||cine||fenetreOuverte()))document.exitPointerLock()},200);
+  setInterval(()=>{if(document.pointerLockElement===el&&((!fps&&!verrou)||jeu.hidden||cine||fenetreOuverte()))document.exitPointerLock()},200);
   el.onpointerdown=e=>{
     if(e.pointerType==='mouse')return;
     if(e.pointerType!=='mouse'&&e.clientX<innerWidth/3&&!sx&&!sy){attraper(e);return}
@@ -6018,6 +6031,7 @@ function jouerImage(t,dt){
   animerJoueur(dtCombat,pas*long,borne(vitesse/1.4),capMarche);
   if(focus.lateral)jambes.forEach((j,i)=>j.rotation.z+=(i?-1:1)*Math.abs(pas)*Math.sign(pas)*focus.lateral*.8*(focus.pas<-.25?-1:1)); // pas chassés
   animerSlime(t,dtCombat);
+  if(verrou&&!fps&&!bande&&apresTir<=0&&(heros.etat==='libre'||heros.etat==='attaque'))perso.rotation.y=angle+Math.PI;
   coffres.forEach(o=>o.c.rotation.z+=((o.ouvert?-1.9:0)-o.c.rotation.z)*doux(.12,dt));
   const p=perso.position;
   placerCamera(p,dt);
@@ -7601,6 +7615,28 @@ const reseau=(()=>{
       salon=res.code;hote=true;afficherSalon();demanderMain();
     });
   };
+  // rejoindre une salle avec son code, sans lien
+  $('rejoindre').onclick=()=>{$('saisie-salle').hidden=false;$('code-info').textContent=window.io?'':'Multijoueur indisponible ici';$('code-saisi').focus()};
+  $('code-fermer').onclick=()=>$('saisie-salle').hidden=true;
+  $('code-saisi').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('code-ok').click()};
+  let entree=false;
+  $('code-ok').onclick=()=>{
+    const saisi=$('code-saisi').value.trim(),info=$('code-info');
+    if(!window.io||!saisi||entree)return;
+    if(salon&&salon.toUpperCase()===saisi.toUpperCase()){info.textContent='Tu es déjà dans cette salle.';return}
+    if(salon){connecter().emit('room:leave');vider()}
+    entree=true;info.textContent='Connexion au salon…';
+    const delai=setTimeout(()=>{entree=false;info.textContent='Le serveur ne répond pas. Réessaie.'},15000);
+    const essayer=(c,suivant)=>connecter().emit('room:join',{code:c},res=>{
+      if((!res||!res.ok)&&suivant){essayer(suivant);return}
+      clearTimeout(delai);entree=false;
+      if(!res||!res.ok){info.textContent=res&&res.error||'Impossible de rejoindre le salon';return}
+      salon=res.code;hote=false;$('saisie-salle').hidden=$('invitation').hidden=true;demanderMain();
+      if(jeu.hidden)$('jouer').click();
+    });
+    const maj=saisi.toUpperCase();essayer(maj,maj!==saisi&&saisi);
+  };
+  ['ouvrir-parametres','roue'].forEach(id=>$(id).addEventListener('click',()=>$('code-salle').textContent=salon?'Code de la salle : '+salon:'Tu n’es dans aucune salle.'));
   $('inv-fermer').onclick=()=>$('invitation').hidden=true;
   $('inv-copier').onclick=async()=>{
     let ok=false;
