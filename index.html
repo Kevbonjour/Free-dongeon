@@ -3204,11 +3204,38 @@ function panne(t,dt){
   }
 }
 // ---------- autres joueurs : leurs armes et leurs coups, d'après ce que le réseau annonce
-const resumeCombat=()=>heros&&heros.arme?[1,heros.ecu?1:0,heros.etat==='attaque'||heros.etat==='choc'?heros.coup:-1,heros.numero,heros.garde?1:0,heros.etat==='esquive'&&heros.roule?1:0]:[0,0,-1,0,0,0];
+const resumeBase=()=>heros&&heros.arme?[1,heros.ecu?1:0,heros.etat==='attaque'||heros.etat==='choc'?heros.coup:-1,heros.numero,heros.garde?1:0,heros.etat==='esquive'&&heros.roule?1:0]:[0,0,-1,0,0,0];
+// arc et flèches : champs ajoutés à la suite (arc sorti, corde tendue, numéro du tir, départ et vitesse)
+let tirs=0,dernierTir=null;const volees=[];
+const resumeCombat=()=>{const arc=epeeJoueur&&aArc();return [...resumeBase(),arc?1:0,arc&&bande?1:0,tirs,dernierTir]};
+function arcDistant(g,c){
+  const u=g.userData,arc=c[6]===1;
+  if(arc&&!u.arc){u.arc=fabriquerArc(u.mains[1]);u.arc.fleche=fabriquerFleche();u.arc.add(u.arc.fleche);convertirTout(u.arc)}
+  if(!arc&&u.arc){jeterArc(u.arc);u.arc=null;u.bras[1].rotation.set(0,0,0)}
+  if(u.arc){u.arc.fleche.visible=c[7]===1;if(c[7]===1)u.bras[1].rotation.x=-1.5;else if(u.tendait)u.bras[1].rotation.x=0;u.tendait=c[7]===1}
+  const t=c[9];
+  if(u.tirVu!==undefined&&c[8]!==u.tirVu&&Array.isArray(t)&&t.length===6&&t.every(Number.isFinite)){
+    const f=fabriquerFleche();f.position.set(t[0],t[1],t[2]);scene.add(f);volees.push({f,vit:new THREE.Vector3(t[3],t[4],t[5]),age:0});
+  }
+  u.tirVu=c[8]||0;
+}
+function animerVolees(dt){
+  for(let i=volees.length-1;i>=0;i--){
+    const a=volees[i];a.age+=dt;
+    if(!a.plantee){
+      a.vit.y-=9*dt;const dir=a.vit.clone().normalize(),pas=a.vit.length()*dt;rayon.set(a.f.position,dir);rayon.far=pas+.4;
+      const choc=premierObstacle();a.f.position.addScaledVector(dir,choc?Math.max(0,choc.distance-.3):pas);a.f.lookAt(a.f.position.clone().add(dir));
+      if(choc)a.plantee=true;
+    }
+    if(a.age>6){scene.remove(a.f);volees.splice(i,1)}
+  }
+}
 function animerDistants(dt){
+  animerVolees(dt);
   reseau.distants.forEach((g,id)=>{
     const u=g.userData,c=u.combat;if(!Array.isArray(c)||!g.visible)return;
     if(demon.tient(id)){tenirArmes(g,false,false);return}
+    arcDistant(g,c);
     const arme=c[0]===1,bouclier=arme&&c[1]===1;
     if(!arme&&!u.epee)return;
     tenirArmes(g,arme,bouclier);if(!arme)return;
@@ -3272,6 +3299,7 @@ function lacherTir(tirer=true){
   const depart=(arcVue&&arcVue.g.visible?arcVue.fleche:perso.userData.arc).getWorldPosition(new THREE.Vector3()),dir=but.clone().sub(depart),portee=dir.length();
   const vit=dir.normalize().multiplyScalar(26);vit.y+=4.5*portee/26;
   const f=fabriquerFleche();f.position.copy(depart);f.lookAt(but);scene.add(f);
+  dernierTir=[...depart.toArray(),...vit.toArray()].map(v=>Math.round(v*100)/100);tirs++;
   fleches.push({f,vit,vole:true,age:0});apresTir=.35;filmerTir(fleches[fleches.length-1]);
   // une flèche en moins (copie : tous les paquets partagent la même description)
   const o=equipement.bouclier,n=o.nombre-1;equipement.bouclier=n>0?{...o,nombre:n}:null;inventaire.afficher();
